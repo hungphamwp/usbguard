@@ -48,6 +48,8 @@ CACHE_DIR = pathlib.Path("/tmp/usbguard_report_cache")
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 _DU_LIEU = {}
+TEN_TEP = "BAO-CAO-UsbGuard"   # bản đầy đủ đặt lại tên và lớp dựng
+GIOI_HAN_TRANG = "35-50"
 
 
 def lay_du_lieu():
@@ -1308,7 +1310,7 @@ def trich_xuat_so_trang_pdf(pdf_path, headings, figures, tables):
 
 def tao_toan_bo_tai_lieu(page_map=None):
     """Khởi tạo tài liệu và xây dựng đầy đủ các phần."""
-    bc = BaoCaoUsbGuard(page_map=page_map)
+    bc = LOP_BAO_CAO(page_map=page_map)
     bc.tao_trang_bia()
     bc.tao_loi_cam_on()
     bc.tao_nhan_xet_giang_vien()
@@ -1326,6 +1328,9 @@ def tao_toan_bo_tai_lieu(page_map=None):
     bc.tao_phu_luc()
     bc.hoan_tat_muc_luc()
     return bc
+
+
+LOP_BAO_CAO = BaoCaoUsbGuard
 
 
 def chuyen_doi_docx_sang_pdf(docx_path, out_dir):
@@ -1353,8 +1358,8 @@ def main():
     if ve_hinh_script.exists():
         subprocess.run(["python3", str(ve_hinh_script)], check=True)
     
-    docx_file = HERE / "BAO-CAO-UsbGuard.docx"
-    pdf_file = HERE / "BAO-CAO-UsbGuard.pdf"
+    docx_file = HERE / f"{TEN_TEP}.docx"
+    pdf_file = HERE / f"{TEN_TEP}.pdf"
     
     # LƯỢT 1: Sinh docx sơ bộ không có số trang mục lục
     print("2. [Lượt 1] Tạo tệp docx sơ bộ...")
@@ -1399,7 +1404,7 @@ def main():
     print(f"KẾT QUẢ SINH BÁO CÁO THÀNH CÔNG:")
     print(f"- Tệp Word: {docx_file} ({docx_file.stat().st_size // 1024} KB)")
     print(f"- Tệp PDF:  {pdf_file} ({pdf_file.stat().st_size // 1024} KB)")
-    print(f"- Tổng số trang tài liệu: {tong_so_trang_cuoi} trang (Yêu cầu: 35-50 trang).")
+    print(f"- Tổng số trang tài liệu: {tong_so_trang_cuoi} trang (Yêu cầu: {GIOI_HAN_TRANG} trang).")
     print(f"- Số lượng hình vẽ kỹ thuật: {len(bc2.figures)} hình.")
     print(f"- Số lượng bảng biểu số liệu: {len(bc2.tables)} bảng.")
     print("=================================================================")
