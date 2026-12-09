@@ -2,20 +2,22 @@
 # -*- coding: utf-8 -*-
 """
 Slide UsbGuard 1.3, bản PowerPoint sửa được (chữ, bảng, biểu đồ là đối tượng gốc).
-Kiểu trình bày báo cáo: nền trắng, tiêu đề là câu kết luận, kẻ mảnh, 1 màu nhấn.
+Ít chữ, nhiều hình: ảnh chụp thật, sơ đồ vẽ bằng hình PowerPoint, số lớn, biểu đồ gốc.
+Có chuyển cảnh mờ dần giữa các trang và hiệu ứng hiện lần lượt (tự chạy, không cần bấm).
 Số liệu kiểm thử đọc từ tests/ket-qua qua report/ket_qua.py, không gõ tay.
 Chạy: python3 slide/tao_slide.py  ->  slide/SLIDE-UsbGuard.pptx + .pdf (cần LibreOffice)
 """
 import sys, pathlib, shutil, subprocess
-from PIL import Image
+from PIL import Image, ImageEnhance
 from pptx import Presentation
-from pptx.util import Inches, Pt, Emu
+from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.chart.data import CategoryChartData
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
 from pptx.oxml.ns import qn
+from lxml import etree
 
 HERE = pathlib.Path(__file__).parent.resolve()
 ROOT = HERE.parent
@@ -31,6 +33,7 @@ for _d in (K22, K25, W10, W11, U22, U25):
 SO_TEP, SO_DONG = len(kq.ma_nguon()), sum(n for _, n in kq.ma_nguon())
 HINH = ROOT / "report" / "hinh"
 ANH11 = ROOT / "tests" / "ket-qua" / "e2e-usb" / "anh-windows-11"
+ANH = HERE / "anh"          # ảnh chụp minh hoạ (bìa, nhà máy), có trong git
 TONG = 20
 
 
@@ -59,50 +62,63 @@ def giay(v):
 
 
 RAM_MAX = vn(max(K22["ram_max_mb"], K25["ram_max_mb"]))
-RAM_MIN = vn(min(K22["ram_tb_mb"], K25["ram_tb_mb"]))
 CPU = vn(max(K22["cpu_pct"], K25["cpu_pct"]), 2)
 TC44_22, TC44_25 = ms(K22, "TC44"), ms(K25, "TC44")
 
-# Ảnh cắt sẵn từ ảnh chụp thật
-_ANH = HERE / "_anh"
-_ANH.mkdir(exist_ok=True)
-Image.open(HINH / "e10-whitelist-chan-usb-la.png").crop((330, 250, 970, 570)).save(_ANH / "e10-cat.png")
-Image.open(ANH11 / "gui-quan-ly.png").crop((190, 57, 1090, 688)).save(_ANH / "gui.png")
-Image.open(ANH11 / "setup-1-dieu-khoan.png").crop((342, 141, 938, 603)).save(_ANH / "setup.png")
+# ---------------- Ảnh cắt sẵn ----------------
+_TMP = HERE / "_anh"
+_TMP.mkdir(exist_ok=True)
+Image.open(ANH11 / "gui-quan-ly.png").crop((190, 57, 1090, 688)).save(_TMP / "gui.png")
+Image.open(ANH11 / "setup-1-dieu-khoan.png").crop((342, 141, 938, 603)).save(_TMP / "setup.png")
+Image.open(HINH / "e10-whitelist-chan-usb-la.png").crop((0, 0, 1280, 760)).save(_TMP / "e10.png")
 
-# ---------------- Bảng màu, chữ ----------------
+
+def fill_crop(src, ratio, out, dark=1.0):
+    """Cắt ảnh cho đúng tỉ lệ khung (lấy giữa), tuỳ chọn làm tối."""
+    im = Image.open(src).convert("RGB")
+    w, h = im.size
+    if w / h > ratio:
+        nw = int(h * ratio)
+        im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    else:
+        nh = int(w / ratio)
+        im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+    if dark != 1.0:
+        im = ImageEnhance.Brightness(im).enhance(dark)
+    im.save(out, quality=90)
+    return out
+
+
+# ---------------- Màu, chữ ----------------
 def C(h):
     return RGBColor.from_string(h)
 
-NAVY, INK, MUTED, RULE, SOFT = C("0B2545"), C("1F2933"), C("66707A"), C("C9CED6"), C("F2F4F7")
-ACC, RED, GREEN, AMBER, WHITE = C("1F5FBF"), C("B42318"), C("137A3E"), C("B54708"), C("FFFFFF")
+NAVY, NAVY2, INK, MUTED, RULE, SOFT = C("0B2545"), C("13315C"), C("1F2933"), C("66707A"), C("D5DAE1"), C("F2F4F7")
+ACC, SKY, WHITE = C("1F5FBF"), C("8FB8F2"), C("FFFFFF")
+# 3 màu thanh trạng thái lấy đúng từ src/Gui.cs
+RED, GREEN, AMBER = C("C0392B"), C("27AE60"), C("D38400")
+DGREEN = C("1E8449")
 FONT, MONO = "Arial", "Courier New"
 W, H = 13.333, 7.5
-L, R = 0.65, 13.333 - 0.65
+L, R = 0.7, 13.333 - 0.7
 CW = R - L
 
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(W), Inches(H)
 BLANK = prs.slide_layouts[6]
 
-PHAN = {2: "Đặt vấn đề", 3: "Đặt vấn đề", 4: "Thiết kế", 5: "Thiết kế", 6: "Thiết kế", 7: "Thiết kế",
-        8: "Thiết kế", 9: "Thiết kế", 10: "Triển khai", 11: "Triển khai", 12: "Triển khai",
-        13: "Kiểm thử", 14: "Kiểm thử", 15: "Kiểm thử", 16: "Kiểm thử", 17: "Kiểm thử",
-        18: "Kết luận", 19: "Kết luận"}
 
-
-def _run(p, text, size, color, bold=False, font=FONT, italic=False):
+def _run(p, t, size, color, bold=False, font=FONT):
     r = p.add_run()
-    r.text = text
+    r.text = t
     f = r.font
-    f.name, f.size, f.bold, f.italic = font, Pt(size), bold, italic
+    f.name, f.size, f.bold = font, Pt(size), bold
     f.color.rgb = color
     return r
 
 
 def text(s, x, y, w, h, paras, size=16, color=INK, bold=False, align=PP_ALIGN.LEFT,
-         anchor=MSO_ANCHOR.TOP, space=6, line=1.12, font=FONT):
-    """paras: chuỗi, hoặc list đoạn; mỗi đoạn là chuỗi hoặc list (chữ, {tuỳ chọn})."""
+         anchor=MSO_ANCHOR.TOP, space=6, line=1.1, font=FONT):
     tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -116,15 +132,12 @@ def text(s, x, y, w, h, paras, size=16, color=INK, bold=False, align=PP_ALIGN.LE
         p.line_spacing = line
         if i:
             p.space_before = Pt(space)
-        runs = [(para, {})] if isinstance(para, str) else para
-        for t, o in runs:
-            _run(p, t, o.get("size", size), o.get("color", color), o.get("bold", bold),
-                 o.get("font", font), o.get("italic", False))
+        for t, o in ([(para, {})] if isinstance(para, str) else para):
+            _run(p, t, o.get("size", size), o.get("color", color), o.get("bold", bold), o.get("font", font))
     return tb
 
 
 def flat(sh):
-    """Bỏ bóng đổ theo theme (LibreOffice/PowerPoint vẽ bóng cho hình mặc định)."""
     spPr = sh._element.spPr
     for e in spPr.findall(qn("a:effectLst")):
         spPr.remove(e)
@@ -135,8 +148,9 @@ def flat(sh):
     return sh
 
 
-def rect(s, x, y, w, h, fill=None, line=None, lw=0.75, shape=MSO_SHAPE.RECTANGLE):
-    sh = s.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+def shape(s, x, y, w, h, fill=None, line=None, lw=1.0, kind=MSO_SHAPE.RECTANGLE, label=None,
+          size=14, color=WHITE, bold=True, align=PP_ALIGN.CENTER, radius=None):
+    sh = s.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
     if fill is None:
         sh.fill.background()
     else:
@@ -145,34 +159,64 @@ def rect(s, x, y, w, h, fill=None, line=None, lw=0.75, shape=MSO_SHAPE.RECTANGLE
     if line is None:
         sh.line.fill.background()
     else:
-        sh.line.color.rgb = line
-        sh.line.width = Pt(lw)
-    return flat(sh)
+        sh.line.color.rgb, sh.line.width = line, Pt(lw)
+    if radius is not None and kind == MSO_SHAPE.ROUNDED_RECTANGLE:
+        sh.adjustments[0] = radius
+    flat(sh)
+    tf = sh.text_frame
+    tf.margin_left = tf.margin_right = Inches(0.08)
+    tf.margin_top = tf.margin_bottom = Inches(0.03)
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.word_wrap = True
+    if label is not None:
+        paras = [label] if isinstance(label, str) else label
+        for i, para in enumerate(paras):
+            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+            p.alignment = align
+            for t, o in ([(para, {})] if isinstance(para, str) else para):
+                _run(p, t, o.get("size", size), o.get("color", color), o.get("bold", bold), o.get("font", FONT))
+    return sh
 
 
-def hline(s, x, y, w, color=RULE, lw=0.75):
-    c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x), Inches(y), Inches(x + w), Inches(y))
-    c.line.color.rgb, c.line.width = color, Pt(lw)
-    return flat(c)
+def alpha(sh, val):
+    """Độ trong suốt cho nền đặc (val 0..100 = độ đậm)."""
+    clr = sh._element.spPr.find(qn("a:solidFill"))[0]
+    clr.append(clr.makeelement(qn("a:alpha"), {"val": str(int(val * 1000))}))
+    return sh
 
 
-def vline(s, x, y, h, color=RULE, lw=0.75):
-    c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x), Inches(y), Inches(x), Inches(y + h))
-    c.line.color.rgb, c.line.width = color, Pt(lw)
-    return flat(c)
+def gradient(sh, stops, angle=0):
+    """stops: [(vị trí 0..100, 'RRGGBB', độ đậm 0..100)]."""
+    spPr = sh._element.spPr
+    for tag in ("a:solidFill", "a:noFill", "a:gradFill"):
+        for e in spPr.findall(qn(tag)):
+            spPr.remove(e)
+    g = etree.SubElement(spPr, qn("a:gradFill"), {"rotWithShape": "1"})
+    gl = etree.SubElement(g, qn("a:gsLst"))
+    for pos, col, a in stops:
+        gs = etree.SubElement(gl, qn("a:gs"), {"pos": str(pos * 1000)})
+        c = etree.SubElement(gs, qn("a:srgbClr"), {"val": col})
+        etree.SubElement(c, qn("a:alpha"), {"val": str(a * 1000)})
+    etree.SubElement(g, qn("a:lin"), {"ang": str(angle * 60000), "scaled": "0"})
+    # gradFill phải đứng ngay sau prstGeom
+    geom = spPr.find(qn("a:prstGeom"))
+    spPr.remove(g)
+    geom.addnext(g)
+    return sh
 
 
-def arrow(s, x1, y1, x2, y2, color=MUTED, lw=1.25):
+def line(s, x1, y1, x2, y2, color=RULE, lw=1.0, arrow=False, dash=False):
     c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
     c.line.color.rgb, c.line.width = color, Pt(lw)
     ln = c.line._get_or_add_ln()
-    tail = ln.makeelement(qn("a:tailEnd"), {"type": "triangle", "w": "med", "len": "med"})
-    ln.append(tail)
+    if dash:
+        ln.append(ln.makeelement(qn("a:prstDash"), {"val": "dash"}))
+    if arrow:
+        ln.append(ln.makeelement(qn("a:tailEnd"), {"type": "triangle", "w": "med", "len": "med"}))
     return flat(c)
 
 
-def picture(s, path, x, y, w=None, h=None, border=True):
-    """Đặt ảnh vừa khung (x, y, w, h), giữ tỉ lệ, căn giữa."""
+def picture(s, path, x, y, w=None, h=None, border=None):
     iw, ih = Image.open(path).size
     if w and h:
         k = min(w / iw, h / ih)
@@ -184,466 +228,619 @@ def picture(s, path, x, y, w=None, h=None, border=True):
         pw, ph = h * iw / ih, h
     pic = s.shapes.add_picture(str(path), Inches(x), Inches(y), Inches(pw), Inches(ph))
     if border:
-        pic.line.color.rgb, pic.line.width = RULE, Pt(0.75)
-    return x, y, pw, ph
+        pic.line.color.rgb, pic.line.width = border, Pt(0.75)
+    return pic, (x, y, pw, ph)
 
 
-def _cell(c, paras, size, color, bold, fill, align, font=FONT):
-    c.fill.solid()
-    c.fill.fore_color.rgb = fill
-    c.margin_left = c.margin_right = Inches(0.12)
-    c.margin_top = c.margin_bottom = Inches(0.06)
-    c.vertical_anchor = MSO_ANCHOR.MIDDLE
-    tf = c.text_frame
-    tf.word_wrap = True
-    if isinstance(paras, str):
-        paras = [[(paras, {})]]
-    elif isinstance(paras, list) and paras and isinstance(paras[0], tuple):
-        paras = [paras]
-    for i, para in enumerate(paras):
-        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.alignment = align
-        for t, o in para:
-            _run(p, t, o.get("size", size), o.get("color", color), o.get("bold", bold), o.get("font", font))
+def dot(s, cx, cy, d, fill, label=None, size=14, color=WHITE):
+    return shape(s, cx - d / 2, cy - d / 2, d, d, fill=fill, kind=MSO_SHAPE.OVAL, label=label, size=size, color=color)
 
 
-def _borders(cell, color="C9CED6", sides=("B",), w=9525):
-    tcPr = cell._tc.get_or_add_tcPr()
-    for side in ("L", "R", "T", "B"):
-        tag = qn(f"a:ln{side}")
-        for old in tcPr.findall(tag):
-            tcPr.remove(old)
-        ln = tcPr.makeelement(tag, {"w": str(w if side in sides else 0)})
-        if side in sides:
-            sf = ln.makeelement(qn("a:solidFill"), {})
-            sf.append(sf.makeelement(qn("a:srgbClr"), {"val": color}))
-            ln.append(sf)
-        else:
-            ln.append(ln.makeelement(qn("a:noFill"), {}))
-        tcPr.append(ln)
+def check(s, cx, cy, d=0.42, ok=True):
+    return dot(s, cx, cy, d, DGREEN if ok else RED, "✓" if ok else "✕", size=int(d * 34))
 
 
-def table(s, x, y, widths, rows, size=15, row_h=0.5, head_h=0.48, aligns=None, head=True):
-    """Bảng kiểu báo cáo: tiêu đề chữ đậm trên nền xám nhạt, kẻ ngang mảnh, không kẻ dọc."""
-    n, m = len(rows), len(widths)
-    shp = s.shapes.add_table(n, m, Inches(x), Inches(y), Inches(sum(widths)),
-                             Inches(head_h + row_h * (n - 1)))
-    tbl = shp.table
-    tblPr = tbl._tbl.tblPr
-    for k in ("firstRow", "bandRow"):
-        tblPr.set(k, "0")
-    sid = tblPr.find(qn("a:tableStyleId"))
-    if sid is not None:
-        sid.text = "{5940675A-B579-460E-94D1-54222C63F5DA}"  # No Style, Table Grid -> ta tự kẻ
-    for j, wd in enumerate(widths):
-        tbl.columns[j].width = Inches(wd)
-    aligns = aligns or [PP_ALIGN.LEFT] * m
-    for i, row in enumerate(rows):
-        tbl.rows[i].height = Inches(head_h if (i == 0 and head) else row_h)
-        for j in range(m):
-            v = row[j] if j < len(row) else ""
-            if i == 0 and head:
-                _cell(tbl.cell(i, j), v, size - 2, MUTED, True, SOFT, aligns[j])
-                _borders(tbl.cell(i, j), "0B2545", ("B",), 12700)
-            else:
-                _cell(tbl.cell(i, j), v, size, INK, False, WHITE, aligns[j])
-                _borders(tbl.cell(i, j), "C9CED6", ("B",), 9525)
-    return shp
+# ---------------- Chuyển cảnh + hiệu ứng ----------------
+def transition(s):
+    sld = s._element
+    tr = etree.SubElement(sld, qn("p:transition"), {"spd": "med"})
+    etree.SubElement(tr, qn("p:fade"))
+    timing = sld.find(qn("p:timing"))
+    if timing is not None:          # transition phải đứng trước timing
+        sld.remove(tr)
+        timing.addprevious(tr)
 
 
-def DAT(t="Đạt"):
-    return [(t, {"bold": True, "color": GREEN})]
+def animate(s, shapes, step=220, dur=500, start=150):
+    """Các hình hiện mờ dần lần lượt khi vào trang, tự chạy."""
+    if not shapes:
+        return
+    P = "http://schemas.openxmlformats.org/presentationml/2006/main"
+    ids = iter(range(3, 1000))
+    eff = []
+    for i, sh in enumerate(shapes):
+        a, b, c = next(ids), next(ids), next(ids)
+        sid = sh.shape_id
+        eff.append(f'''
+<p:par><p:cTn id="{a}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" nodeType="withEffect">
+ <p:stCondLst><p:cond delay="{start + i * step}"/></p:stCondLst><p:childTnLst>
+ <p:set><p:cBhvr><p:cTn id="{b}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>
+  <p:tgtEl><p:spTgt spid="{sid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>
+  <p:to><p:strVal val="visible"/></p:to></p:set>
+ <p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{c}" dur="{dur}"/><p:tgtEl><p:spTgt spid="{sid}"/></p:tgtEl></p:cBhvr></p:animEffect>
+ </p:childTnLst></p:cTn></p:par>''')
+    n = next(ids)
+    xml = f'''<p:timing xmlns:p="{P}"><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>
+<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>
+<p:par><p:cTn id="{n}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>
+<p:par><p:cTn id="{n + 1}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>{"".join(eff)}
+</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>
+</p:childTnLst></p:cTn>
+<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>
+<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>
+</p:seq></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>'''
+    # id phải duy nhất: đánh lại số cho n, n+1 không trùng các id hiệu ứng
+    s._element.append(etree.fromstring(xml))
 
 
-def slide(n, title, sub=None):
+# ---------------- Khung trang ----------------
+PHAN = {2: "Đặt vấn đề", 3: "Đặt vấn đề", 4: "Thiết kế", 5: "Thiết kế", 6: "Thiết kế", 7: "Thiết kế",
+        8: "Thiết kế", 9: "Thiết kế", 10: "Triển khai", 11: "Triển khai", 12: "Triển khai",
+        13: "Kiểm thử", 14: "Kiểm thử", 15: "Kiểm thử", 16: "Kiểm thử", 17: "Kiểm thử",
+        18: "Kết luận", 19: "Kết luận"}
+SLIDES = []
+
+
+def page(n, title, dark=False, tw=None):
     s = prs.slides.add_slide(BLANK)
-    text(s, L, 0.42, 6, 0.3, PHAN[n], size=12, color=ACC, bold=True)
-    text(s, L, 0.72, CW, 0.75, title, size=27, color=NAVY, bold=True, anchor=MSO_ANCHOR.TOP, line=1.0)
-    yb = 1.42
-    if sub:
-        text(s, L, 1.38, CW, 0.4, sub, size=15, color=MUTED)
-        yb = 1.86
-    hline(s, L, yb, CW, NAVY, 1.0)
-    # chân trang
-    hline(s, L, 7.0, CW, RULE, 0.5)
-    text(s, L, 7.08, 8, 0.3, "UsbGuard 1.3  ·  Seminar chuyên đề  ·  Trường Đại học Sài Gòn", size=10, color=MUTED)
-    text(s, R - 2, 7.08, 2, 0.3, f"{n} / {TONG}", size=10, color=MUTED, align=PP_ALIGN.RIGHT)
+    if dark:
+        bg = shape(s, 0, 0, W, H, fill=NAVY)
+        gradient(bg, [(0, "0B2545", 100), (100, "163A6B", 100)], angle=45)
+    fg, sub = (WHITE, SKY) if dark else (NAVY, ACC)
+    shape(s, L, 0.55, 0.36, 0.06, fill=sub)
+    text(s, L + 0.5, 0.45, 6, 0.3, PHAN[n].upper(), size=11, color=sub, bold=True)
+    text(s, L, 0.78, tw or CW, 0.8, title, size=30, color=fg, bold=True, line=1.0)
+    mc = C("8C9BB0") if dark else MUTED
+    text(s, L, 7.0, 8, 0.3, "UsbGuard 1.3  ·  Seminar chuyên đề  ·  Trường Đại học Sài Gòn", size=10, color=mc)
+    text(s, R - 1.5, 7.0, 1.5, 0.3, f"{n} / {TONG}", size=10, color=mc, align=PP_ALIGN.RIGHT)
+    SLIDES.append(s)
     return s
 
 
-def num_list(s, x, y, w, items, size=16, gap=0.18, num_color=ACC, lead_color=NAVY):
-    """Danh sách có tiêu đề đậm + mô tả. items: (tiêu đề, mô tả)."""
-    paras = []
-    for i, (a, b) in enumerate(items):
-        paras.append([(a, {"bold": True, "color": lead_color, "size": size + 1})])
-        paras.append([(b, {"color": INK})])
-    tb = text(s, x, y, w, 4.8, paras, size=size, space=0, line=1.15)
-    tf = tb.text_frame
-    for i, p in enumerate(tf.paragraphs):
-        p.space_before = Pt(0 if i == 0 else (gap * 72 if i % 2 == 0 else 3))
-    return tb
+def big_stat(s, x, y, w, value, label, vcol=NAVY, lcol=INK, vsize=44, lsize=15, align=PP_ALIGN.LEFT):
+    a = text(s, x, y, w, 0.85, value, size=vsize, color=vcol, bold=True, align=align, line=1.0)
+    b = text(s, x, y + vsize / 72 * 1.12, w, 0.8, label, size=lsize, color=lcol, align=align, line=1.1)
+    return a, b
 
 
 # =========================== 1. Bìa ===========================
 s = prs.slides.add_slide(BLANK)
-rect(s, 7.55, 0, W - 7.55, H, fill=NAVY)
-picture(s, HINH / "logo-sgu.png", L, 0.6, h=0.95, border=False)
-text(s, L + 1.4, 0.68, 5, 0.9, [[("Trường Đại học Sài Gòn", {"bold": True, "color": NAVY})],
-                                 "Khoa Công nghệ Thông tin"], size=15, space=2)
-text(s, L, 2.3, 6.6, 0.35, "Seminar chuyên đề", size=15, color=ACC, bold=True)
-text(s, L, 2.7, 6.6, 1.0, "UsbGuard 1.3", size=54, color=NAVY, bold=True, line=1.0)
-text(s, L, 3.75, 6.5, 1.3, "Ngăn cắm USB trên Windows bằng dịch vụ không tắt được",
-     size=24, color=INK, line=1.15)
-hline(s, L, 5.25, 1.2, ACC, 2.5)
-text(s, L, 5.5, 6.6, 1.2, [[("Sinh viên thực hiện: ", {"color": MUTED}), ("Phạm Văn Hưng", {"bold": True})],
-                           [("MSSV: ", {"color": MUTED}), ("3120410225", {})],
-                           [("Thời gian: ", {"color": MUTED}), ("Tháng 12 năm 2026", {})]], size=15, space=4)
-picture(s, _ANH / "gui.png", 8.05, 1.35, w=4.75, h=3.6, border=False)
-text(s, 8.05, 5.25, 4.75, 1.0, [[("Giao diện quản lý trên Windows 11", {"bold": True, "color": WHITE})],
-                               [("Ảnh chụp từ lần kiểm thử cắm USB thật", {"color": C("AEBBCC")})]],
-     size=13, space=3)
+SLIDES.append(s)
+anh_bia = ANH / "usb-cam.png"
+if anh_bia.exists():
+    s.shapes.add_picture(str(fill_crop(anh_bia, W / H, _TMP / "bia.jpg", 1.1)), 0, 0, Inches(W), Inches(H))
+else:
+    shape(s, 0, 0, W, H, fill=NAVY2)
+ov = shape(s, 0, 0, W, H, fill=NAVY)
+gradient(ov, [(0, "0B2545", 96), (42, "0B2545", 82), (75, "0B2545", 25), (100, "0B2545", 0)], angle=0)
+shape(s, L, 0.62, 1.05, 0.8, fill=WHITE, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12)
+picture(s, HINH / "logo-sgu.png", L + 0.07, 0.66, w=0.91, h=0.72)
+text(s, L + 1.3, 0.7, 6, 0.8, [[("TRƯỜNG ĐẠI HỌC SÀI GÒN", {"bold": True})],
+                               [("Khoa Công nghệ Thông tin", {"color": C("C7D2E0")})]], size=14, color=WHITE, space=2)
+t1 = text(s, L, 2.35, 7, 0.4, "SEMINAR CHUYÊN ĐỀ", size=14, color=SKY, bold=True)
+t2 = text(s, L, 2.8, 8, 1.2, "UsbGuard 1.3", size=66, color=WHITE, bold=True, line=1.0)
+t3 = text(s, L, 4.05, 6.6, 1.2, "Ngăn cắm USB trên Windows bằng dịch vụ không tắt được", size=24,
+          color=C("DCE4EE"), line=1.15)
+t4 = shape(s, L, 5.35, 1.0, 0.07, fill=SKY)
+t5 = text(s, L, 5.6, 7, 1.0, [[("Phạm Văn Hưng", {"bold": True, "color": WHITE, "size": 18})],
+                              [("MSSV 3120410225  ·  Tháng 12 năm 2026", {"color": C("C7D2E0")})]], size=15, space=4)
+animate(s, [t1, t2, t3, t4, t5], step=180)
 
 # =========================== 2. Vấn đề ===========================
-s = slide(2, "1 chiếc USB, vài phút, và dữ liệu đã ra khỏi công ty")
-cols = [("Rò rỉ dữ liệu", "USB nhỏ, chép hàng chục GB tài liệu nội bộ trong vài phút, không để lại dấu vết trên mạng."),
-        ("Đưa mã độc vào", "USB mang mã độc vượt qua cả mạng tách biệt với Internet (air-gapped)."),
-        ("Bài học Stuxnet", "Năm 2010, sâu Stuxnet theo USB vào nhà máy Natanz, phá hỏng máy ly tâm làm giàu uranium.")]
-cw = (CW - 0.8) / 3
-for i, (a, b) in enumerate(cols):
-    x = L + i * (cw + 0.4)
-    if i:
-        vline(s, x - 0.2, 1.95, 2.3)
-    text(s, x, 1.95, cw, 0.5, a, size=20, color=NAVY, bold=True)
-    text(s, x, 2.5, cw, 1.8, b, size=17, color=INK, line=1.2)
-rect(s, L, 4.75, CW, 1.85, fill=SOFT)
-rect(s, L, 4.75, 0.07, 1.85, fill=ACC)
-text(s, L + 0.4, 4.95, CW - 0.7, 1.6,
-     [[("Khoảng trống", {"bold": True, "color": NAVY, "size": 18})],
-      "Windows Home và Pro không có công cụ chặn USB đi kèm. GPO, Intune chỉ tiện trên bản Enterprise và cần máy chủ quản lý.",
-      [("Cần 1 phần mềm tự chạy trên từng máy, người dùng không tự tắt được.", {"bold": True})]],
-     size=17, space=6, line=1.15)
+s = page(2, "1 chiếc USB đủ làm lộ dữ liệu cả công ty", tw=6.2)
+anh_nm = ANH / "nha-may.png"
+px, pw = 7.35, W - 7.35
+if anh_nm.exists():
+    s.shapes.add_picture(str(fill_crop(anh_nm, pw / H, _TMP / "nm.jpg")), Inches(px), 0, Inches(pw), Inches(H))
+else:
+    shape(s, px, 0, pw, H, fill=NAVY2)
+cap = shape(s, px, H - 1.25, pw, 1.25, fill=NAVY)
+gradient(cap, [(0, "0B2545", 0), (100, "0B2545", 92)], angle=90)
+text(s, px + 0.4, H - 0.85, pw - 0.8, 0.6, [[("Stuxnet, 2010: ", {"bold": True}),
+                                             ("sâu máy tính theo USB vào nhà máy hạt nhân Natanz, phá hỏng máy ly tâm.", {})]],
+     size=13, color=WHITE, line=1.15)
+items = [("Vài phút", "để chép hết tài liệu nội bộ ra 1 chiếc USB"),
+         ("Vượt air-gap", "mã độc theo USB vào cả mạng tách khỏi Internet"),
+         ("Home, Pro", "không có công cụ chặn USB; GPO, Intune cần Enterprise")]
+shs = []
+for i, (a, b) in enumerate(items):
+    y = 2.35 + i * 1.45
+    shs.append(shape(s, L, y + 0.08, 0.07, 1.05, fill=[RED, AMBER, ACC][i]))
+    shs += list(big_stat(s, L + 0.35, y, 5.9, a, b, vsize=32, lsize=16, lcol=MUTED))
+animate(s, shs, step=160)
 
 # =========================== 3. Mục tiêu ===========================
-s = slide(3, "4 mục tiêu, mỗi mục đều đo được bằng kiểm thử")
-table(s, L, 1.75, [3.1, 5.9, 3.03], [
-    ["Mục tiêu", "Chỉ tiêu đạt", "Kiểm bằng"],
-    [[("Chặn ngay khi cắm", {"bold": True})], "Ổ USB, ổ cứng di động, đầu đọc thẻ không hiện trong This PC, chậm nhất 2 giây", "Ca E03, E10 cắm USB thật"],
-    [[("Không gián đoạn", {"bold": True})], "Chuột, bàn phím vẫn dùng được: chỉ chặn thiết bị lưu trữ (lớp USB 08)", "Ca E05 cắm USB thật"],
-    [[("Không tắt được", {"bold": True})], "Admin dừng nhận lỗi 1052, người dùng thường nhận lỗi 5, bị kill thì tự chạy lại", "Kiểm thử tích hợp TC08 đến TC11"],
-    [[("Quản trị có mật khẩu", {"bold": True})], "3 chế độ: chặn tất cả, danh sách cho phép, tạm dừng có hạn giờ; đổi chế độ phải nhập mật khẩu", "Unit test, TC35 đến TC37"],
-], size=16, row_h=1.15, head_h=0.5)
+s = page(3, "4 mục tiêu, đo được bằng kiểm thử", dark=True)
+goals = [("≤ 2", "giây từ lúc cắm USB tới lúc bị chặn"),
+         ("0", "gián đoạn chuột, bàn phím, máy in"),
+         ("1052", "mã lỗi Windows trả về khi Admin cố tắt"),
+         ("3", "chế độ, đổi chế độ phải có mật khẩu")]
+gw = (CW - 0.6) / 4
+shs = []
+for i, (v, lab) in enumerate(goals):
+    x = L + i * (gw + 0.2)
+    box = shape(s, x, 2.3, gw, 3.4, fill=WHITE, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+    alpha(box, 8)
+    box.line.color.rgb, box.line.width = C("3A5A86"), Pt(1)
+    n = text(s, x + 0.3, 2.65, gw - 0.6, 0.4, f"Mục tiêu {i + 1}",
+             size=12, color=SKY, bold=True)
+    v1 = text(s, x + 0.3, 3.1, gw - 0.6, 1.1, v, size=54, color=WHITE, bold=True, line=1.0)
+    l1 = text(s, x + 0.3, 4.35, gw - 0.6, 1.2, lab, size=16, color=C("C7D2E0"), line=1.2)
+    shs.append((box, n, v1, l1))
+animate(s, [e for g in shs for e in g], step=90)
 
 # =========================== 4. Kiến trúc 3 tầng ===========================
-s = slide(4, "3 lớp chặn nối tiếp: lọt lớp này vẫn còn lớp sau")
-y0, bh = 2.05, 2.05
-text(s, L, y0 + 0.75, 1.35, 0.6, "USB cắm vào", size=16, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
-tangs = [("Tầng 1", "Tắt driver", "USBSTOR, UASPStor đặt Start = 4: Windows không nạp driver ổ USB"),
-         ("Tầng 2", "Chính sách", "Removable Storage Deny_All = 1: cấm đọc, ghi, chạy tệp"),
-         ("Tầng 3", "Cấm cài thiết bị", "Cấm cài mọi thiết bị lưu trữ lớp 08; chuột, phím thuộc lớp khác")]
-bx, bw, gap = L + 1.6, 2.65, 0.45
-for i, (a, b, c) in enumerate(tangs):
-    x = bx + i * (bw + gap)
-    rect(s, x, y0, bw, bh, fill=WHITE, line=NAVY, lw=1.0)
-    rect(s, x, y0, bw, 0.08, fill=ACC)
-    text(s, x + 0.2, y0 + 0.25, bw - 0.4, 0.3, a, size=12, color=ACC, bold=True)
-    text(s, x + 0.2, y0 + 0.55, bw - 0.4, 0.4, b, size=18, color=NAVY, bold=True)
-    text(s, x + 0.2, y0 + 1.0, bw - 0.4, 1.0, c, size=13.5, color=INK, line=1.15)
-    arrow(s, x - gap + 0.05, y0 + bh / 2, x - 0.05, y0 + bh / 2)
-xe = bx + 3 * (bw + gap) - gap
-arrow(s, xe + 0.05, y0 + bh / 2, xe + gap - 0.05, y0 + bh / 2)
-text(s, xe + gap - 0.05, y0 + 0.7, R - xe - gap + 0.05, 0.7, "Không có ổ trong This PC", size=16, color=GREEN, bold=True,
-     align=PP_ALIGN.CENTER)
-rect(s, L, 4.55, CW, 1.25, fill=NAVY)
-text(s, L + 0.35, 4.72, CW - 0.7, 1.0,
-     [[("Dịch vụ UsbGuard canh liên tục dưới quyền SYSTEM", {"bold": True, "size": 18})],
-      [(f"USB lọt qua thì gỡ ngay (ổ đang mở tệp thì buộc tháo). Ai sửa Registry để mở lại, dịch vụ đặt lại sau {giay(K22['tu_sua_ms'])} (Server 2022).", {})]],
-     size=15, color=WHITE, space=5)
-text(s, L, 6.05, CW, 0.4, f"Mã nguồn: {SO_TEP} tệp C#, {vn(SO_DONG)} dòng, .NET Framework 4.8, không cần cài thêm thư viện.",
-     size=14, color=MUTED)
+s = page(4, "3 lớp chặn nối tiếp: lọt lớp này vẫn còn lớp sau")
+yc = 3.2
+usb = shape(s, L, yc - 0.55, 1.5, 1.1, fill=NAVY, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.18,
+            label=[[("USB", {"size": 22})], [("cắm vào", {"size": 13, "bold": False})]])
+walls = [("Tầng 1", "Tắt driver", "USBSTOR Start = 4", C("1F5FBF")),
+         ("Tầng 2", "Chính sách", "Deny_All = 1", C("164A96")),
+         ("Tầng 3", "Cấm cài lớp 08", "chuột, phím vẫn chạy", C("0B2545"))]
+shs = [usb]
+wx0, ww, wg = 2.95, 0.5, 2.15
+for i, (a, b, c, col) in enumerate(walls):
+    x = wx0 + i * wg
+    shs.append(line(s, x - wg + ww + (0.25 if i == 0 else 0.1) - (0.75 if i == 0 else 0), yc, x - 0.1, yc,
+                    C("9AA5B1"), 2.0, arrow=True) if i else line(s, L + 1.6, yc, x - 0.1, yc, C("9AA5B1"), 2.0, arrow=True))
+    w_ = shape(s, x, 1.95, ww, 2.5, fill=col, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.3)
+    t = text(s, x - 0.85, 4.6, ww + 1.7, 1.2, [[(a, {"color": ACC, "bold": True, "size": 12})],
+                                             [(b, {"bold": True, "color": NAVY, "size": 17})],
+                                             [(c, {"color": MUTED, "size": 13})]],
+             align=PP_ALIGN.CENTER, space=2)
+    shs += [w_, t]
+xe = wx0 + 2 * wg + ww
+shs.append(line(s, xe + 0.1, yc, xe + 1.0, yc, C("9AA5B1"), 2.0, arrow=True))
+pc = shape(s, xe + 1.1, yc - 0.9, 2.55, 1.8, fill=SOFT, line=RULE, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08,
+           label=[[("This PC", {"color": NAVY, "size": 17})],
+                  [("Không có ổ USB", {"color": RED, "size": 15})]])
+shs.append(pc)
+svc = shape(s, L, 6.0, CW, 0.75, fill=NAVY, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.2,
+            label=[[("Dịch vụ chạy quyền SYSTEM canh liên tục  ·  ", {"bold": True}),
+                    (f"ai sửa Registry để mở lại, tự đặt lại sau {giay(K22['tu_sua_ms'])}", {"bold": False})]],
+            size=15)
+shs.append(svc)
+animate(s, shs, step=150)
 
 # =========================== 5. 3 chế độ ===========================
-s = slide(5, "3 chế độ hoạt động, nhìn màu là biết máy đang ở chế độ nào")
-modes = [(RED, "Chặn tất cả", "Mặc định sau khi cài", "Mọi USB lưu trữ cắm vào đều bị chặn. Bật đủ 3 tầng."),
-         (ACC, "Danh sách cho phép", "Khi có ít nhất 1 USB được phép", "Chỉ USB đúng số serial trong danh sách dùng được, USB khác vẫn bị gỡ."),
-         (AMBER, "Tạm dừng", "Từ 1 đến 1.440 phút", "Mở mọi USB để chép dữ liệu. Hết giờ tự quay về chế độ trước đó.")]
-for i, (col, a, b, c) in enumerate(modes):
-    x = L + i * (cw + 0.4)
-    rect(s, x, 1.95, cw, 0.09, fill=col)
-    text(s, x, 2.25, cw, 0.5, a, size=22, color=NAVY, bold=True)
-    text(s, x, 2.8, cw, 0.4, b, size=15, color=col, bold=True)
-    text(s, x, 3.3, cw, 1.6, c, size=17, color=INK, line=1.2)
-hline(s, L, 5.25, CW)
-text(s, L, 5.45, CW, 1.0, [[("Đổi chế độ nào cũng cần mật khẩu quản trị. ", {"bold": True}),
-                           ("Không phải khởi động lại dịch vụ hay máy; dịch vụ đọc cấu hình mới ngay.", {})]],
-     size=17, color=INK)
+s = page(5, "3 chế độ: nhìn màu là biết máy đang ở đâu")
+modes = [(RED, "ĐANG CHẶN TẤT CẢ USB LƯU TRỮ", "Chặn tất cả", "Mặc định sau khi cài",
+          [("USB Mass Storage", "Bị chặn", RED), ("Ổ cứng di động", "Bị chặn", RED)]),
+         (GREEN, "CHỈ CHO PHÉP 1 USB TRONG DANH SÁCH", "Danh sách cho phép", "Theo số serial",
+          [("USB của phòng kế toán", "Được phép", DGREEN), ("USB lạ", "Bị chặn", RED)]),
+         (AMBER, "ĐANG TẠM DỪNG CHẶN", "Tạm dừng", "1 đến 1.440 phút, hết giờ tự chặn lại",
+          [("USB Mass Storage", "Dùng được", DGREEN), ("Ổ cứng di động", "Dùng được", DGREEN)])]
+mw = (CW - 0.8) / 3
+shs = []
+for i, (col, bar, name, note, rows) in enumerate(modes):
+    x = L + i * (mw + 0.4)
+    win = shape(s, x, 1.95, mw, 2.75, fill=WHITE, line=RULE, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
+    tb = shape(s, x, 1.95, mw, 0.32, fill=SOFT, line=RULE, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.3,
+               label="UsbGuard 1.3 - Quản lý chặn USB", size=9, color=MUTED, bold=False, align=PP_ALIGN.LEFT)
+    hb = shape(s, x + 0.12, 2.38, mw - 0.24, 0.72, fill=col, label=bar, size=12, align=PP_ALIGN.LEFT)
+    grp = [win, tb, hb]
+    for j, (dev, st, sc) in enumerate(rows):
+        yy = 3.3 + j * 0.55
+        grp.append(text(s, x + 0.25, yy, mw - 1.7, 0.3, dev, size=12, color=INK))
+        grp.append(shape(s, x + mw - 1.45, yy - 0.04, 1.2, 0.34, fill=sc, kind=MSO_SHAPE.ROUNDED_RECTANGLE,
+                         radius=0.5, label=st, size=11))
+        grp.append(line(s, x + 0.25, yy + 0.43, x + mw - 0.25, yy + 0.43, SOFT, 0.75))
+    grp.append(text(s, x, 4.95, mw, 0.45, name, size=21, color=NAVY, bold=True))
+    grp.append(text(s, x, 5.45, mw, 0.6, note, size=15, color=MUTED))
+    shs.append(grp)
+k = text(s, L, 6.3, CW, 0.4, [[("Đổi chế độ nào cũng phải nhập mật khẩu quản trị, ", {"bold": True, "color": NAVY}),
+                               ("không cần khởi động lại.", {"color": INK})]], size=15)
+animate(s, [e for g in shs for e in g] + [k], step=45)
 
 # =========================== 6. Không tắt được ===========================
-s = slide(6, "Thử tắt UsbGuard: hoặc bị từ chối, hoặc tự chạy lại")
-M = {"font": MONO, "size": 14}
-table(s, L, 1.75, [2.35, 4.6, 5.08], [
-    ["Ai thử", "Lệnh", "Kết quả"],
-    ["Administrator", [("sc stop UsbGuard", M)], [("Lỗi 1052", {"bold": True, "color": RED}), (": dịch vụ đặt CanStop = false", {})]],
-    ["Người dùng thường", [("sc stop | config | delete", M)], [("Lỗi 5", {"bold": True, "color": RED}), (": phân quyền dịch vụ chặn", {})]],
-    ["Administrator", [("taskkill /F /IM UsbGuard.exe", M)], [("Tự chạy lại", {"bold": True, "color": GREEN}), (f" sau {giay(K22['chay_lai_ms'])} (2022), {giay(K25['chay_lai_ms'])} (2025)", {})]],
-    ["Administrator", [("sc config UsbGuard start= disabled", M)], [("Lỗi 5", {"bold": True, "color": RED}), (": không đổi sang Disabled được", {})]],
-    ["Quản trị viên", [("UsbGuard.exe uninstall", M)], [("Gỡ được", {"bold": True, "color": NAVY}), (" khi nhập đúng mật khẩu: cách duy nhất", {})]],
-], size=15, row_h=0.72, head_h=0.48)
-text(s, L, 6.2, CW, 0.5, "UsbGuard là phần mềm quản lý công khai: hiện trong Services, có trình gỡ; không giấu mình như rootkit.",
-     size=14, color=MUTED)
+s = page(6, "Thử tắt UsbGuard: bị từ chối, hoặc tự sống lại", dark=True)
+tries = [("Administrator", "sc stop UsbGuard", "FAILED 1052", "dịch vụ không cho dừng", RED),
+         ("Người dùng thường", "sc stop | config | delete", "FAILED 5", "không có quyền", RED),
+         ("Administrator", "taskkill /F /IM UsbGuard.exe", f"Chạy lại sau {giay(K22['chay_lai_ms'])}", "Windows tự khởi động lại", GREEN),
+         ("Administrator", "sc config UsbGuard start= disabled", "FAILED 5", "không chuyển được sang Disabled", RED)]
+tw, th = (CW - 0.35) / 2, 1.85
+shs = []
+for i, (who, cmd, res, why, col) in enumerate(tries):
+    x, y = L + (i % 2) * (tw + 0.35), 1.95 + (i // 2) * (th + 0.3)
+    term = shape(s, x, y, tw, th, fill=C("0A1628"), line=C("2B4A75"), kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05)
+    bar = shape(s, x, y, tw, 0.34, fill=C("1A2F4F"), kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.3,
+                label=f"  {who}", size=11, color=C("9FB3CC"), bold=False, align=PP_ALIGN.LEFT)
+    dots = [dot(s, x + tw - 0.25 - k * 0.22, y + 0.17, 0.11, c) for k, c in enumerate([C("5C6B80")] * 3)]
+    c1 = text(s, x + 0.3, y + 0.55, tw - 0.6, 0.4, [[("PS> ", {"color": C("6FA0E8")}), (cmd, {})]],
+              size=16, color=C("E6EDF5"), font=MONO)
+    c2 = text(s, x + 0.3, y + 1.08, tw - 0.6, 0.5, [[(res, {"bold": True, "color": col, "size": 22}),
+                                                    ("   " + why, {"color": C("9FB3CC"), "size": 13})]],
+              size=14, font=FONT)
+    shs += [term, bar, c1, c2]
+note = text(s, L, 6.4, CW, 0.4, [[("Cách gỡ duy nhất: ", {"bold": True, "color": WHITE}),
+                                  ("UsbGuard.exe uninstall", {"font": MONO, "color": SKY}),
+                                  (" và nhập đúng mật khẩu.", {"color": C("C7D2E0")})]], size=15)
+animate(s, shs + [note], step=110)
 
 # =========================== 7. Bản 1.3 ===========================
-s = slide(7, "Bản 1.3: Admin không còn sửa được cấu hình trong Registry")
-rect(s, L, 1.8, 3.75, 4.85, fill=SOFT)
-rect(s, L, 1.8, 0.07, 4.85, fill=RED)
-text(s, L + 0.35, 2.0, 3.2, 4.5,
-     [[("Lỗi ở bản 1.2.1", {"bold": True, "color": RED, "size": 18})],
-      "Admin mở regedit, sửa mã băm mật khẩu và danh sách cho phép.",
-      "Kết quả: tự đặt mật khẩu mới, tự cho phép USB của mình mà không cần biết mật khẩu cũ.",
-      [("Người dùng phát hiện và báo lỗi.", {"color": MUTED, "size": 14})]], size=16, space=10, line=1.2)
-num_list(s, 4.85, 1.85, 7.8, [
-    ("1.  Mã hoá DPAPI dưới tài khoản SYSTEM", "Mật khẩu, danh sách cho phép, hạn tạm dừng gộp 1 khối cấu hình; chỉ SYSTEM giải mã được."),
-    ("2.  Khoá Registry chỉ SYSTEM được ghi", "Administrators chỉ đọc: reg add, reg delete, Set-Acl đều bị từ chối."),
-    ("3.  Mọi lệnh đi qua named pipe", "Giao diện và dòng lệnh gửi yêu cầu; dịch vụ tự kiểm mật khẩu rồi mới ghi."),
-    ("4.  Tự ghi lại khi bị đụng", f"Ai chiếm quyền rồi ghi đè khối giả: dịch vụ dọn và ghi lại sau {giay(TC44_22)} (Server 2022)."),
-], size=15, gap=0.16)
-text(s, 4.85, 6.25, 7.8, 0.4, [[("Kiểm chứng: ", {"bold": True, "color": NAVY}),
-                               ("7 ca TC41 đến TC47 đạt trên Server 2022 và 2025.", {})]], size=15)
+s = page(7, "Bản 1.3: Admin hết đường sửa cấu hình trong Registry")
+hw = (CW - 0.5) / 2
+shs = []
+for side, (x, tag, col, bg) in enumerate([(L, "Bản 1.2.1", RED, "FDF1F0"), (L + hw + 0.5, "Bản 1.3", DGREEN, "EEF8F1")]):
+    panel = shape(s, x, 1.85, hw, 4.35, fill=C(bg), kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
+    tg = shape(s, x + 0.3, 2.1, 1.55, 0.42, fill=col, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.5, label=tag, size=14)
+    shs += [panel, tg]
+# trái: admin -> regedit -> cấu hình (mở)
+x = L + 0.3
+b1 = shape(s, x, 3.0, 1.6, 0.8, fill=WHITE, line=RULE, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15,
+           label="Admin", color=NAVY, size=15)
+a1 = line(s, x + 1.65, 3.4, x + 2.25, 3.4, RED, 2, arrow=True)
+b2 = shape(s, x + 2.3, 3.0, 1.55, 0.8, fill=WHITE, line=RULE, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15,
+           label="regedit", color=NAVY, size=15)
+a2 = line(s, x + 3.9, 3.4, x + 4.5, 3.4, RED, 2, arrow=True)
+b3 = shape(s, x + 4.55, 2.85, 1.25, 1.1, fill=WHITE, line=RED, lw=1.5, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12,
+           label=[[("Mật khẩu", {"size": 12})], [("Danh sách", {"size": 12})]], color=RED)
+t1 = text(s, x, 4.4, hw - 0.6, 1.6, [[("Sửa thẳng được mã băm mật khẩu và danh sách cho phép.", {})],
+                                     [("Tự cho phép USB của mình, không cần mật khẩu cũ.", {"color": MUTED})]],
+          size=15, space=8, line=1.15)
+shs += [b1, a1, b2, a2, b3, t1]
+# phải: admin -> regedit X ; GUI -> pipe -> dịch vụ -> cấu hình DPAPI
+x = L + hw + 0.8
+c1 = shape(s, x, 2.75, 1.25, 0.6, fill=WHITE, line=RULE, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15,
+           label="Admin", color=NAVY, size=13)
+c2 = line(s, x + 1.3, 3.05, x + 1.85, 3.05, RED, 2, arrow=True)
+c3 = dot(s, x + 2.15, 3.05, 0.5, RED, "✕", size=18)
+c4 = text(s, x + 2.5, 2.88, 3.0, 0.4, "regedit bị từ chối", size=13, color=RED, bold=True)
+d1 = shape(s, x, 3.65, 1.25, 0.6, fill=WHITE, line=RULE, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15,
+           label="Giao diện", color=NAVY, size=13)
+d2 = line(s, x + 1.3, 3.95, x + 1.75, 3.95, DGREEN, 2, arrow=True)
+d3 = shape(s, x + 1.8, 3.65, 1.35, 0.6, fill=WHITE, line=RULE, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.15,
+           label="Named pipe", color=NAVY, size=13)
+d4 = line(s, x + 3.2, 3.95, x + 3.6, 3.95, DGREEN, 2, arrow=True)
+d5 = shape(s, x + 3.65, 3.5, 1.65, 0.9, fill=DGREEN, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12,
+           label=[[("Dịch vụ", {"size": 13})], [("SYSTEM · DPAPI", {"size": 11, "bold": False})]])
+t2 = text(s, x - 0.3, 4.75, hw - 0.6, 1.3, [[("Cấu hình mã hoá, chỉ SYSTEM được ghi. ", {}),
+                                             (f"Bị ghi đè thì tự ghi lại sau {giay(TC44_22)}.", {"color": MUTED})]],
+          size=15, line=1.15)
+shs += [c1, c2, c3, c4, d1, d2, d3, d4, d5, t2]
+ft = text(s, L, 6.45, CW, 0.4, [[("Kiểm chứng: ", {"bold": True, "color": NAVY}),
+                                 ("7 ca TC41 đến TC47 đạt trên Server 2022 và 2025.", {})]], size=15)
+animate(s, shs + [ft], step=90)
 
 # =========================== 8. Mật khẩu ===========================
-s = slide(8, "Mật khẩu: khó dò offline, khó đoán online")
-num_list(s, L, 1.85, 4.6, [
-    ("600.000 vòng PBKDF2-SHA256", "Mỗi lần thử tốn thời gian, dò hàng loạt rất chậm."),
-    ("Muối ngẫu nhiên 16 byte", "Cùng mật khẩu, mỗi máy ra mã băm khác nhau."),
-    ("So sánh thời gian hằng", "Không lộ mật khẩu qua thời gian phản hồi."),
-    ("Mã băm SHA1 cũ tự nâng cấp", "Ở lần nhập đúng kế tiếp."),
-], size=15, gap=0.2)
+s = page(8, "Mật khẩu: dò thử là bị khoá, khoá càng lúc càng lâu")
+shs = []
+for i, (v, lab) in enumerate([("600.000", "vòng băm PBKDF2-SHA256"), ("16 byte", "muối ngẫu nhiên mỗi máy"),
+                              ("1 giờ", "khoá sau lần nhập sai thứ 12")]):
+    y = 1.95 + i * 1.55
+    shs.append(shape(s, L, y + 0.08, 0.07, 1.1, fill=ACC))
+    shs += list(big_stat(s, L + 0.35, y, 4.4, v, lab, vsize=38, lsize=15, lcol=MUTED))
 cd = CategoryChartData()
-cd.categories = [str(i) for i in range(5, 13)]
+cd.categories = [f"Lần {i}" for i in range(5, 13)]
 cd.add_series("Phút bị khoá", (0.5, 1, 2, 4, 8, 16, 32, 60))
-gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(5.7), Inches(2.15), Inches(R - 5.7), Inches(4.0), cd)
+gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(5.6), Inches(2.2), Inches(R - 5.6), Inches(4.3), cd)
 ch = gf.chart
-ch.has_legend = False
-ch.has_title = False
+ch.has_legend = ch.has_title = False
 pl = ch.plots[0]
-pl.gap_width = 55
+pl.gap_width = 45
 pl.has_data_labels = True
 dl = pl.data_labels
-dl.number_format, dl.number_format_is_linked = '[<1]"0,5";0', False
+dl.number_format, dl.number_format_is_linked = '[<1]"30 giây";0" phút"', False
 dl.position = XL_LABEL_POSITION.OUTSIDE_END
-dl.font.size, dl.font.name, dl.font.color.rgb, dl.font.bold = Pt(12), FONT, INK, True
+dl.font.size, dl.font.name, dl.font.color.rgb, dl.font.bold = Pt(11), FONT, INK, True
 ser = pl.series[0]
 ser.format.fill.solid()
 ser.format.fill.fore_color.rgb = ACC
-ca_ax, va = ch.category_axis, ch.value_axis
-ca_ax.tick_labels.font.size, ca_ax.tick_labels.font.name = Pt(12), FONT
-ca_ax.format.line.color.rgb = RULE
-va.visible = False
-va.has_major_gridlines = False
-text(s, 5.7, 1.8, R - 5.7, 0.35, "Thời gian khoá (phút) sau mỗi lần nhập sai liên tiếp", size=14, color=NAVY, bold=True)
-text(s, 5.7, 6.2, R - 5.7, 0.4, "Lần nhập sai thứ 5 đến 12. Dịch vụ tự đếm, dùng chung cho giao diện, dòng lệnh và trình gỡ.",
-     size=12.5, color=MUTED)
+pt = ser.points[7]
+pt.format.fill.solid()
+pt.format.fill.fore_color.rgb = RED
+ch.category_axis.tick_labels.font.size = Pt(11)
+ch.category_axis.tick_labels.font.name = FONT
+ch.category_axis.format.line.color.rgb = RULE
+ch.value_axis.visible = False
+ch.value_axis.has_major_gridlines = False
+cap = text(s, 5.6, 1.85, R - 5.6, 0.35, "Thời gian bị khoá sau mỗi lần nhập sai liên tiếp", size=14, color=NAVY, bold=True)
+animate(s, shs + [cap, gf], step=150)
 
 # =========================== 9. Gỡ cài ===========================
-s = slide(9, "Gỡ cài đặt: 5 bước, máy trở về như chưa cài")
-steps = [("Xác thực", "Quyền Admin (UAC), gửi mật khẩu qua named pipe"),
-         ("Dịch vụ kiểm", "Đúng mật khẩu: trả quyền khoá cấu hình, tự dừng"),
-         ("Chờ dừng", "Tối đa 20 giây tới khi dịch vụ STOPPED"),
-         ("Trả lại", "USBSTOR Start = 3, xoá Deny_All, bật lại USB bị chặn"),
-         ("Dọn", "Xoá khoá Registry và thư mục cài")]
+s = page(9, "Gỡ cài đặt: 5 bước, máy trở về như chưa cài")
+steps = [("Xác thực", "UAC + mật khẩu"), ("Dịch vụ kiểm", "đúng thì tự dừng"), ("Chờ dừng", "tối đa 20 giây"),
+         ("Trả lại", "bật lại USB"), ("Dọn", "xoá dấu vết")]
 sw = CW / 5
-yc = 2.35
-hline(s, L + sw / 2, yc, CW - sw, RULE, 1.5)
+yc = 2.55
+shs = [line(s, L + sw / 2, yc, R - sw / 2, yc, RULE, 3)]
 for i, (a, b) in enumerate(steps):
     cx = L + sw * i + sw / 2
-    o = rect(s, cx - 0.32, yc - 0.32, 0.64, 0.64, fill=NAVY if i < 4 else GREEN, shape=MSO_SHAPE.OVAL)
-    tf = o.text_frame
-    tf.margin_left = tf.margin_right = 0
-    p = tf.paragraphs[0]
-    p.alignment = PP_ALIGN.CENTER
-    _run(p, str(i + 1), 18, WHITE, True)
-    text(s, cx - sw / 2 + 0.1, yc + 0.6, sw - 0.2, 0.45, a, size=18, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
-    text(s, cx - sw / 2 + 0.15, yc + 1.1, sw - 0.3, 1.4, b, size=15, color=INK, align=PP_ALIGN.CENTER, line=1.2)
-rect(s, L, 5.0, CW, 1.4, fill=SOFT)
-rect(s, L, 5.0, 0.07, 1.4, fill=ACC)
-text(s, L + 0.4, 5.2, CW - 0.7, 1.1,
-     [[("Chỉ xoá đúng mục do UsbGuard tạo", {"bold": True, "color": NAVY, "size": 17})],
-      f"Không đụng chính sách USB quản trị viên đặt từ trước. Gỡ xong sau {giay(K22['go_ms'])} (Server 2022)."],
-     size=16, space=5)
+    shs.append(dot(s, cx, yc, 0.8, DGREEN if i == 4 else NAVY, str(i + 1), size=22))
+    shs.append(text(s, cx - sw / 2, yc + 0.6, sw, 0.8, [[(a, {"bold": True, "color": NAVY, "size": 18})],
+                                                        [(b, {"color": MUTED, "size": 14})]],
+                    align=PP_ALIGN.CENTER, space=3))
+# trước / sau
+rows = [("USBSTOR Start", "4", "3"), ("Deny_All", "1", "xoá"), ("Khoá cấu hình UsbGuard", "có", "xoá")]
+by = 4.55
+shs.append(text(s, L, by - 0.45, 4, 0.35, "Registry trước và sau khi gỡ", size=14, color=NAVY, bold=True))
+for i, (k_, a, b) in enumerate(rows):
+    y = by + i * 0.55
+    shs.append(text(s, L, y + 0.05, 3.6, 0.35, k_, size=15, color=INK, font=MONO))
+    shs.append(shape(s, L + 3.8, y, 1.0, 0.4, fill=C("FDF1F0"), kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.5,
+                     label=a, size=13, color=RED))
+    shs.append(line(s, L + 4.9, y + 0.2, L + 5.5, y + 0.2, MUTED, 1.5, arrow=True))
+    shs.append(shape(s, L + 5.6, y, 1.0, 0.4, fill=C("EEF8F1"), kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.5,
+                     label=b, size=13, color=DGREEN))
+st_ = big_stat(s, 8.9, 4.25, R - 8.9, giay(K22["go_ms"]), "gỡ xong trên Server 2022. Chỉ xoá đúng mục UsbGuard tạo.",
+               vcol=DGREEN, vsize=44, lsize=15, lcol=MUTED)
+animate(s, shs + list(st_), step=70)
 
 # =========================== 10. GUI ===========================
-s = slide(10, "Giao diện quản lý: 1 cửa sổ làm đủ mọi việc")
-picture(s, _ANH / "gui.png", L, 1.75, w=7.0, h=4.95)
-num_list(s, 8.05, 1.85, R - 8.05, [
-    ("Thanh màu theo chế độ", "Đỏ là chặn tất cả, xanh là danh sách cho phép, vàng là tạm dừng."),
-    ("Cho phép 1 USB bằng 1 nút", "Chọn USB đang cắm, không cần rút ra cắm lại."),
-    ("3 tab", "USB đang cắm, danh sách cho phép, nhật ký."),
-    ("Mọi thao tác hỏi mật khẩu", "Dịch vụ kiểm; sai 5 lần liên tiếp thì khoá."),
-], size=15, gap=0.22)
+s = page(10, "Giao diện quản lý: mọi việc trong 1 cửa sổ")
+pic, (gx, gy, gw_, gh_) = picture(s, _TMP / "gui.png", L, 1.8, w=7.4, h=5.0, border=RULE)
+marks = [(0.03, 0.115, "1"), (0.03, 0.235, "2"), (0.03, 0.43, "3"), (0.03, 0.83, "4")]
+shs = [pic]
+for fx, fy, n in marks:
+    shs.append(dot(s, gx - 0.05, gy + fy * gh_, 0.42, ACC, n, size=15))
+legend = [("Thanh màu", "báo máy đang ở chế độ nào"),
+          ("3 tab", "USB đang cắm, danh sách cho phép, nhật ký"),
+          ("Danh sách USB", "thấy ngay USB nào bị chặn, USB nào được phép"),
+          ("Nút thao tác", "cho phép 1 USB bằng 1 lần bấm; mọi nút đều hỏi mật khẩu")]
+for i, (a, b) in enumerate(legend):
+    y = 2.0 + i * 1.15
+    shs.append(dot(s, 8.65, y + 0.2, 0.42, ACC, str(i + 1), size=15))
+    shs.append(text(s, 9.05, y, R - 9.05, 1.0, [[(a, {"bold": True, "color": NAVY, "size": 17})], [(b, {"color": MUTED})]],
+                    size=14, space=2))
+animate(s, shs, step=120)
 
 # =========================== 11. USB lạ ===========================
-s = slide(11, "Cắm USB lạ: hiện 1 thông báo, ổ đĩa không xuất hiện")
-picture(s, _ANH / "e10-cat.png", L, 1.85, w=7.0, h=4.2)
-text(s, L, 6.3, 7.0, 0.4, "Ảnh từ ca E10: máy đã cho phép 1 USB, cắm thêm USB khác thì bị chặn.", size=12.5, color=MUTED)
-num_list(s, 8.05, 1.85, R - 8.05, [
-    ("Thông báo tiếng Việt", "Ghi đúng tên thiết bị và cách xin cấp quyền."),
-    ("Không có ổ trong This PC", "Không đọc, không ghi, không chạy được tệp."),
-    ("USB được phép vẫn dùng", "Chỉ USB lạ bị gỡ; USB trong danh sách hoạt động bình thường."),
-], size=15, gap=0.25)
+s = page(11, "Cắm USB lạ: 1 thông báo, không có ổ đĩa")
+pic, (ex, ey, ew, eh) = picture(s, _TMP / "e10.png", L, 1.8, w=8.0, h=4.7, border=RULE)
+ring = shape(s, ex + ew * 0.25, ey + eh * 0.32, ew * 0.5, eh * 0.4, line=RED, lw=3, kind=MSO_SHAPE.ROUNDED_RECTANGLE,
+             radius=0.08)
+shs = [pic, ring]
+res = [(False, "Không có ổ trong This PC", "không đọc, không ghi, không chạy được tệp"),
+       (True, "USB được phép vẫn dùng", "chỉ USB lạ bị gỡ"),
+       (True, "Thông báo tiếng Việt", "ghi rõ tên thiết bị bị chặn")]
+for i, (ok, a, b) in enumerate(res):
+    y = 2.05 + i * 1.35
+    shs.append(check(s, 9.2, y + 0.25, 0.5, ok))
+    shs.append(text(s, 9.65, y, R - 9.65, 1.1, [[(a, {"bold": True, "color": NAVY, "size": 17})], [(b, {"color": MUTED})]],
+                    size=14, space=3))
+shs.append(text(s, L, 6.62, 8, 0.3, "Ảnh chụp ca E10 trên Windows 11", size=11, color=MUTED))
+animate(s, shs, step=150)
 
 # =========================== 12. Bộ cài ===========================
-s = slide(12, "Bộ cài setup.exe: cài như 1 phần mềm bình thường")
-picture(s, _ANH / "setup.png", L, 1.85, w=5.6, h=4.4)
-num_list(s, 6.75, 1.85, R - 6.75, [
-    ("1.  Chọn thư mục", "Mặc định trong Program Files."),
-    ("2.  Đặt mật khẩu quản trị", "Nhập 2 lần, ít nhất 8 ký tự."),
-    ("3.  Cài dịch vụ", "Dịch vụ chạy ngay, chặn USB từ lúc này."),
-    ("4.  Xong", "Có lối tắt ở Start Menu và Desktop."),
-], size=15, gap=0.16)
-rect(s, 6.75, 5.55, R - 6.75, 0.85, fill=SOFT)
-text(s, 6.95, 5.62, R - 7.15, 0.75, [[("Cài hàng loạt cho bộ phận IT", {"bold": True, "color": NAVY, "size": 13})],
-                                    [("UsbGuard-Setup-1.3.0.exe /VERYSILENT /ADMINPW=...", {"font": MONO, "size": 12})]],
-     size=14, space=3)
+s = page(12, "Bộ cài setup.exe: 4 bước như mọi phần mềm")
+pic, _ = picture(s, _TMP / "setup.png", L, 1.85, w=5.2, h=4.1, border=RULE)
+steps = ["Điều khoản", "Mật khẩu", "Cài dịch vụ", "Đang chặn"]
+shs = [pic]
+cw_ = (R - 6.3 + 3 * 0.12) / 4
+for i, t in enumerate(steps):
+    x = 6.3 + i * (cw_ - 0.12)
+    shs.append(shape(s, x, 2.2, cw_, 1.05, fill=DGREEN if i == 3 else [ACC, C("164A96"), NAVY][i],
+                     kind=MSO_SHAPE.CHEVRON if i else MSO_SHAPE.PENTAGON, label=t, size=12))
+shs.append(text(s, 6.3, 3.65, R - 6.3, 0.9, [[("Mật khẩu quản trị tối thiểu 8 ký tự. Có lối tắt ở Start Menu và Desktop. ", {"color": INK}),
+                                             ("Cài xong là chặn ngay, không cần khởi động lại.", {"color": MUTED})]],
+                size=15, line=1.2))
+code = shape(s, 6.3, 4.85, R - 6.3, 1.1, fill=C("0A1628"), kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08,
+             label=[[("Cài hàng loạt cho bộ phận IT", {"color": C("9FB3CC"), "size": 12, "bold": False})],
+                    [("UsbGuard-Setup-1.3.0.exe /VERYSILENT /ADMINPW=...", {"font": MONO, "size": 14, "color": C("E6EDF5"), "bold": False})]],
+             align=PP_ALIGN.LEFT)
+code.text_frame.margin_left = Inches(0.3)
+shs.append(code)
+animate(s, shs, step=150)
 
-
-# =========================== 13. Kiểm thử 4 cấp ===========================
-def kpi_row(s, y, items, h=1.55):
-    kw = CW / len(items)
-    for i, (big, lab, note) in enumerate(items):
-        x = L + i * kw
-        if i:
-            vline(s, x, y + 0.05, h - 0.1)
-        pad = 0 if i == 0 else 0.3
-        text(s, x + pad, y, kw - pad - 0.15, 0.75, big, size=38, color=NAVY, bold=True, line=1.0)
-        text(s, x + pad, y + 0.78, kw - pad - 0.15, 0.35, lab, size=15, color=INK, bold=True)
-        text(s, x + pad, y + 1.12, kw - pad - 0.15, 0.6, note, size=13, color=MUTED, line=1.1)
-
-
-s = slide(13, "Kiểm thử 4 cấp, tất cả các ca đều đạt")
-kpi_row(s, 1.85, [(f"{U22['dat']}/{U22['tong']}", "Unit test", "Server 2022 và 2025"),
-                  (f"{K22['dat']}/{K22['tong']}", "Tích hợp", "Server 2022 và 2025"),
-                  (f"{W10['dat']}/{W10['tong']}", "Cắm USB thật", "Windows 10 và 11"),
-                  ("7/7", "Máy thật", "Bản 1.1.0, USB vật lý")])
-table(s, L, 3.85, [2.4, 6.8, 2.83], [
-    ["Cấp", "Kiểm cái gì", "Kết quả"],
-    ["Unit test", "Băm mật khẩu, khoá chống dò, so khớp danh sách cho phép", DAT(f"{U22['dat']}/{U22['tong']} đạt")],
-    ["Tích hợp", "Cài thật, thử tắt, sửa Registry, đo RAM và CPU, gỡ cài", DAT(f"{K22['dat']}/{K22['tong']} đạt")],
-    ["Cắm USB thật", "Cài bằng setup.exe, cắm và rút USB vào máy ảo", DAT(f"{W10['dat']}/{W10['tong']} đạt")],
-    ["Máy thật", "Thành viên nhóm thử với USB vật lý", DAT("7/7 đạt")],
-], size=14, row_h=0.52, head_h=0.42)
-text(s, L, 6.55, CW, 0.35, "Chạy tự động trên GitHub Actions; số liệu trong slide đọc thẳng từ tệp kết quả của lần chạy cuối.",
-     size=12, color=MUTED)
+# =========================== 13. Kim tự tháp kiểm thử ===========================
+s = page(13, "Kiểm thử 4 cấp: tất cả các ca đều đạt")
+levels = [("Máy thật", "7/7", "bản 1.1.0, USB vật lý", DGREEN),
+          ("Cắm USB thật", f"{W10['dat']}/{W10['tong']}", "Windows 10 và 11, máy ảo QEMU", C("1F5FBF")),
+          ("Tích hợp", f"{K22['dat']}/{K22['tong']}", "Windows Server 2022 và 2025", C("164A96")),
+          ("Unit test", f"{U22['dat']}/{U22['tong']}", "mật khẩu, khoá chống dò, danh sách", NAVY)]
+cx, top, lh = 3.75, 1.85, 1.05
+shs = []
+for i, (a, v, note, col) in enumerate(levels):
+    wtop, wbot = 1.0 + i * 1.1, 1.0 + (i + 1) * 1.1
+    y = top + i * (lh + 0.05)
+    tz = shape(s, cx - wbot / 2, y, wbot, lh, fill=col, kind=MSO_SHAPE.TRAPEZOID,
+               label=[[(v, {"size": 22})], [(a, {"size": 12, "bold": False})]])
+    tz.adjustments[0] = 0.55 / min(wbot, lh)
+    shs.append(tz)
+    shs.append(line(s, cx + wbot / 2 + 0.15, y + lh / 2, 7.6, y + lh / 2, RULE, 1, dash=True))
+    shs.append(text(s, 7.75, y + lh / 2 - 0.35, R - 7.75, 0.75, [[(a, {"bold": True, "color": NAVY, "size": 17})],
+                                                                [(note, {"color": MUTED})]], size=14, space=2))
+shs.append(text(s, L, 6.6, CW, 0.3, "Chạy tự động trên GitHub Actions; số trong slide đọc thẳng từ tệp kết quả.",
+                size=12, color=MUTED))
+animate(s, shs, step=110)
 
 # =========================== 14. Server ===========================
-s = slide(14, f"Windows Server 2022 và 2025: {K22['dat']}/{K22['tong']} ca tích hợp đạt")
-kpi_row(s, 1.85, [(f"{K22['dat']}/{K22['tong']}", "Ca đạt", "Trên cả 2 bản Windows Server"),
-                  ("1052", "Mã lỗi khi dừng", "Admin gửi sc stop, dịch vụ vẫn chạy"),
-                  (f"{RAM_MAX} MB", "RAM cao nhất", "Yêu cầu dưới 50 MB"),
-                  (f"{CPU}%", "CPU trung bình", "Yêu cầu dưới 1%")])
-table(s, L, 4.0, [6.43, 2.8, 2.8], [
-    ["Đo trong kiểm thử tích hợp", "Server 2022", "Server 2025"],
-    ["Bị taskkill, dịch vụ chạy lại sau", [(giay(K22['chay_lai_ms']), {"bold": True})], [(giay(K25['chay_lai_ms']), {"bold": True})]],
-    ["Sửa Registry để mở USB, tự đặt lại sau", [(giay(K22['tu_sua_ms']), {"bold": True})], [(giay(K25['tu_sua_ms']), {"bold": True})]],
-    ["Ghi đè cấu hình giả (TC44), dọn sau", [(giay(TC44_22), {"bold": True})], [(giay(TC44_25), {"bold": True})]],
-], size=16, row_h=0.62, head_h=0.45, aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER])
+s = page(14, f"Windows Server: {K22['dat']}/{K22['tong']} ca đạt, nhẹ và tự hồi phục", dark=True)
+kp = [(f"{K22['dat']}/{K22['tong']}", "ca tích hợp đạt"), ("1052", "Admin dừng bị từ chối"),
+      (f"{RAM_MAX} MB", "RAM cao nhất (yêu cầu < 50)"), (f"{CPU}%", "CPU trung bình (yêu cầu < 1)")]
+shs = []
+for i, (v, lab) in enumerate(kp):
+    x = L + i * (CW / 4)
+    shs += list(big_stat(s, x, 1.85, CW / 4 - 0.2, v, lab, vcol=WHITE, lcol=C("AEBBCC"), vsize=38, lsize=14))
+cd = CategoryChartData()
+cd.categories = ["Bị taskkill, chạy lại", "Sửa Registry, tự đặt lại", "Ghi đè cấu hình, tự ghi lại"]
+cd.add_series("Server 2022", (K22["chay_lai_ms"] / 1000, K22["tu_sua_ms"] / 1000, TC44_22 / 1000))
+cd.add_series("Server 2025", (K25["chay_lai_ms"] / 1000, K25["tu_sua_ms"] / 1000, TC44_25 / 1000))
+gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(L), Inches(3.55), Inches(CW), Inches(3.25), cd)
+ch = gf.chart
+ch.has_title = False
+ch.has_legend = True
+ch.legend.position = XL_LEGEND_POSITION.TOP
+ch.legend.include_in_layout = False
+ch.legend.font.size, ch.legend.font.color.rgb, ch.legend.font.name = Pt(12), WHITE, FONT
+pl = ch.plots[0]
+pl.gap_width, pl.overlap = 60, -10
+pl.has_data_labels = True
+dl = pl.data_labels
+dl.number_format, dl.number_format_is_linked = '0.0', False
+dl.position = XL_LABEL_POSITION.OUTSIDE_END
+dl.font.size, dl.font.color.rgb, dl.font.bold, dl.font.name = Pt(12), WHITE, True, FONT
+for ser, col in zip(pl.series, (SKY, C("F5B041"))):
+    ser.format.fill.solid()
+    ser.format.fill.fore_color.rgb = col
+    for j, v in enumerate(ser.values):
+        tf_ = ser.points[j].data_label.text_frame
+        tf_.text = vn(v) + " giây"
+        r_ = tf_.paragraphs[0].runs[0].font
+        r_.size, r_.bold, r_.color.rgb, r_.name = Pt(12), True, WHITE, FONT
+        ser.points[j].data_label.position = XL_LABEL_POSITION.OUTSIDE_END
+ca_ = ch.category_axis
+ca_.tick_labels.font.size, ca_.tick_labels.font.color.rgb, ca_.tick_labels.font.name = Pt(13), WHITE, FONT
+ca_.format.line.color.rgb = C("3A5A86")
+ca_.reverse_order = True
+ch.value_axis.visible = False
+ch.value_axis.has_major_gridlines = False
+animate(s, shs + [gf], step=120)
 
 # =========================== 15. E2E ===========================
-s = slide(15, f"Cắm USB thật: {W10['dat']}/{W10['tong']} ca đạt trên Windows 10 và 11")
-kb = [("E03", "Chặn tất cả: cắm USB không có ổ, không ghi được"),
-      ("E05", "Chuột, bàn phím vẫn chạy"),
-      ("E06", "Tạm dừng: USB đang cắm dùng được ngay"),
-      ("E10", "Danh sách cho phép: USB lạ bị gỡ, USB được phép dùng được"),
-      ("E14", "Kill dịch vụ khi đang cắm: chạy lại, USB vẫn bị chặn"),
-      ("E16", "Gỡ đúng mật khẩu: USB dùng lại được"),
-      ("E19", "USB đã bị Windows tháo: cho phép là tự hiện lại")]
-rows = [["Ca", "Kịch bản (7 trong 21 ca)", "Windows 10", "Windows 11"]]
-for ma, mo in kb:
+s = page(15, f"Cắm USB thật: {W10['dat']}/{W10['tong']} ca đạt trên Windows 10 và 11")
+kb = [("E03", "Chặn tất cả: cắm vào, không có ổ"), ("E05", "Chuột, bàn phím vẫn chạy"),
+      ("E06", "Tạm dừng: USB dùng được ngay"), ("E10", "USB lạ bị gỡ, USB được phép vẫn dùng"),
+      ("E14", "Kill dịch vụ: sống lại, vẫn chặn"), ("E16", "Gỡ đúng mật khẩu: USB dùng lại"),
+      ("E19", "Cho phép là USB tự hiện lại")]
+shs = []
+c10, c11 = 7.55, 9.05
+shs.append(text(s, c10 - 0.7, 1.85, 1.4, 0.3, "Windows 10", size=13, color=MUTED, bold=True, align=PP_ALIGN.CENTER))
+shs.append(text(s, c11 - 0.7, 1.85, 1.4, 0.3, "Windows 11", size=13, color=MUTED, bold=True, align=PP_ALIGN.CENTER))
+for i, (ma, mo) in enumerate(kb):
     ca(W10, ma), ca(W11, ma)
-    rows.append([[(ma, {"bold": True, "color": NAVY})], mo, DAT(), DAT()])
-table(s, L, 1.75, [1.0, 7.83, 1.6, 1.6], rows, size=15, row_h=0.57, head_h=0.45,
-      aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER])
-text(s, L, 6.45, CW, 0.4, "Máy ảo QEMU, USB cắm nóng bằng lệnh device_add, cài bằng đúng setup.exe gửi người dùng.",
-     size=12.5, color=MUTED)
+    y = 2.3 + i * 0.6
+    row = [shape(s, L, y, 0.75, 0.42, fill=SOFT, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.3, label=ma, size=13, color=NAVY),
+           text(s, L + 0.95, y + 0.06, 5.2, 0.35, mo, size=15, color=INK),
+           check(s, c10, y + 0.21, 0.4), check(s, c11, y + 0.21, 0.4)]
+    shs.append(row)
+# môi trường
+env = [("Máy ảo QEMU", ACC), ("Cắm nóng USB bằng device_add", C("164A96")), ("Cài bằng setup.exe thật", NAVY)]
+ex_ = []
+for i, (t, col) in enumerate(env):
+    y = 2.4 + i * 1.3
+    ex_.append(shape(s, 10.2, y, R - 10.2, 0.95, fill=col, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12, label=t, size=13))
+    if i:
+        ex_.append(line(s, 10.2 + (R - 10.2) / 2, y - 0.33, 10.2 + (R - 10.2) / 2, y - 0.02, MUTED, 1.5, arrow=True))
+animate(s, [e for r_ in shs for e in (r_ if isinstance(r_, list) else [r_])] + ex_, step=60)
 
 # =========================== 16. 3 lỗi ===========================
-s = slide(16, "3 lỗi chỉ lộ ra khi cắm USB thật, đã sửa")
-table(s, L, 1.75, [3.3, 4.6, 4.13], [
-    ["Tình huống", "Biểu hiện", "Cách sửa"],
-    [[("USB đang mở tệp", {"bold": True})], "Windows từ chối tháo ổ khi bật lại chặn", "Khoá và tháo ổ trước rồi mới eject"],
-    [[("pnputil trả mã 3010", {"bold": True})], "Thiết bị bị tắt hẳn, cho phép lại vẫn không lên", "Ghi nhận mã 3010; bỏ chặn thì bật lại thiết bị"],
-    [[("Cắm lần đầu lúc đang chặn", {"bold": True})], "Windows ghi “cài thất bại”; cho phép xong vẫn không có ổ", "Xoá nút thiết bị rồi quét lại phần cứng"],
-], size=16, row_h=1.0, head_h=0.48)
-rect(s, L, 5.35, CW, 1.15, fill=SOFT)
-rect(s, L, 5.35, 0.07, 1.15, fill=AMBER)
-text(s, L + 0.4, 5.5, CW - 0.7, 0.9,
-     [[("Vì sao cần cấp kiểm thử cắm USB thật? ", {"bold": True, "color": NAVY}),
-       ("Máy Windows Server trên CI không có USB nên không thấy 3 lỗi này.", {})]], size=16, anchor=MSO_ANCHOR.MIDDLE)
+s = page(16, "3 lỗi chỉ lộ ra khi cắm USB thật, đã sửa hết")
+bugs = [("USB đang mở tệp", "Windows không cho tháo ổ", "Khoá, tháo ổ rồi mới rút"),
+        ("pnputil trả mã 3010", "Thiết bị tắt hẳn, cho phép vẫn không lên", "Ghi nhận 3010, bỏ chặn thì bật lại"),
+        ("Cắm lần đầu lúc đang chặn", "Cho phép xong vẫn không có ổ", "Xoá nút thiết bị, quét lại phần cứng")]
+bw = (CW - 0.8) / 3
+shs = []
+for i, (t, bad, fix) in enumerate(bugs):
+    x = L + i * (bw + 0.4)
+    shs.append(text(s, x, 1.95, bw, 0.45, t, size=19, color=NAVY, bold=True))
+    shs.append(shape(s, x, 2.6, bw, 1.35, fill=C("FDF1F0"), kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08,
+                     label=[[("LỖI", {"size": 11, "color": RED})], [(bad, {"size": 15, "bold": False, "color": INK})]],
+                     align=PP_ALIGN.LEFT))
+    shs.append(shape(s, x + bw / 2 - 0.3, 4.05, 0.6, 0.45, fill=RULE, kind=MSO_SHAPE.DOWN_ARROW))
+    shs.append(shape(s, x, 4.6, bw, 1.35, fill=C("EEF8F1"), kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08,
+                     label=[[("ĐÃ SỬA", {"size": 11, "color": DGREEN})], [(fix, {"size": 15, "bold": False, "color": INK})]],
+                     align=PP_ALIGN.LEFT))
+for sh in shs:
+    if sh.has_text_frame and sh.shape_type == 1:
+        sh.text_frame.margin_left = Inches(0.25)
+shs.append(text(s, L, 6.35, CW, 0.4, "Máy chủ CI không có cổng USB nên không thấy 3 lỗi này. Đó là lý do có cấp kiểm thử cắm USB thật.",
+                size=14, color=MUTED))
+animate(s, shs, step=100)
 
 # =========================== 17. Dòng thời gian ===========================
-s = slide(17, "Góp ý từ người dùng thật dẫn tới 4 lần nâng cấp")
-vers = [("v1.1.0", "Thử trên máy thật", "7/7 kịch bản đạt; phát hiện USB bị Windows tháo không tự hiện lại."),
-        ("v1.2", "Tự rút ra cắm lại cổng", "Nhớ hub, số cổng; cho phép là USB hiện lại (E19, E20)."),
-        ("v1.2.1", "Chặn tắt hẳn dịch vụ", "Admin đổi dịch vụ sang Disabled bị từ chối (TC38 đến TC40)."),
-        ("v1.3", "Khoá cấu hình", "Báo lỗi sửa được Registry dẫn tới mã hoá DPAPI, chỉ dịch vụ ghi (TC41 đến TC47).")]
+s = page(17, "Góp ý từ người dùng thật dẫn tới 4 lần nâng cấp")
+vers = [("v1.1.0", "Thử trên máy thật", "7/7 kịch bản đạt"),
+        ("v1.2", "Tự cắm lại cổng", "USB hiện lại khi được phép"),
+        ("v1.2.1", "Chặn tắt dịch vụ", "không đổi sang Disabled được"),
+        ("v1.3", "Khoá cấu hình", "mã hoá DPAPI, chỉ dịch vụ ghi")]
 vw = CW / 4
-yl = 2.55
-hline(s, L, yl, CW, NAVY, 1.5)
+yl = 3.3
+shs = []
+bar = shape(s, L, yl - 0.05, CW, 0.1, fill=RULE)
+gradient(bar, [(0, "1F5FBF", 100), (100, "1E8449", 100)], angle=0)
+shs.append(bar)
 for i, (v, a, b) in enumerate(vers):
     x = L + i * vw
     last = i == 3
-    rect(s, x, yl - 0.11, 0.22, 0.22, fill=GREEN if last else NAVY, shape=MSO_SHAPE.OVAL)
-    text(s, x, 1.85, vw - 0.3, 0.5, v, size=24, color=GREEN if last else NAVY, bold=True)
-    text(s, x, 2.85, vw - 0.35, 0.45, a, size=17, color=NAVY, bold=True)
-    text(s, x, 3.35, vw - 0.35, 1.6, b, size=15, color=INK, line=1.2)
-hline(s, L, 5.3, CW)
-text(s, L, 5.5, CW, 1.0,
-     [[("Mỗi lỗi được tái hiện bằng ca kiểm thử trước (ca không đạt), sửa xong mới đạt. ", {}),
-       (f"Bản 1.3: unit {U22['dat']}/{U22['tong']}, tích hợp {K22['dat']}/{K22['tong']}, cắm USB {W10['dat']}/{W10['tong']}.", {"bold": True})]],
-     size=16)
+    col = DGREEN if last else NAVY
+    shs.append(dot(s, x + 0.35, yl, 0.7 if last else 0.5, col))
+    shs.append(text(s, x, 2.0, vw - 0.2, 0.7, v, size=34 if last else 28, color=col, bold=True))
+    shs.append(text(s, x, 4.0, vw - 0.3, 1.4, [[(a, {"bold": True, "color": NAVY, "size": 18})], [(b, {"color": MUTED})]],
+                    size=15, space=4))
+tot = shape(s, L, 5.75, CW, 0.75, fill=SOFT, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.2,
+            label=[[("Bản 1.3:  ", {"color": NAVY}),
+                    (f"unit {U22['dat']}/{U22['tong']}  ·  tích hợp {K22['dat']}/{K22['tong']}  ·  cắm USB {W10['dat']}/{W10['tong']}",
+                     {"color": DGREEN})]], size=17)
+animate(s, shs + [tot], step=110)
 
-# =========================== 18. 6/6 yêu cầu ===========================
-s = slide(18, "6/6 yêu cầu của đề tài đã đáp ứng")
-table(s, L, 1.75, [4.2, 6.03, 1.8], [
-    ["Yêu cầu", "Bằng chứng", "Kết quả"],
-    ["Chặn USB trong 2 giây", "Ca E03, E10 đạt trên Windows 10 và 11", DAT()],
-    ["Không ảnh hưởng chuột, bàn phím", "Ca E05 đạt", DAT()],
-    ["3 chế độ hoạt động", f"{K22['dat']}/{K22['tong']} ca tích hợp", DAT()],
-    ["Mật khẩu quản trị", f"{U22['dat']}/{U22['tong']} unit test, TC35 đến TC37", DAT()],
-    ["Không tắt được", "Lỗi 1052, lỗi 5, tự chạy lại khi bị kill", DAT()],
-    ["Nhẹ: CPU dưới 1%, RAM dưới 50 MB", f"RAM {RAM_MIN} đến {RAM_MAX} MB, CPU {CPU}%", DAT()],
-], size=16, row_h=0.66, head_h=0.48, aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER])
+# =========================== 18. 6/6 ===========================
+s = page(18, "6/6 yêu cầu của đề tài đã đáp ứng")
+cd = CategoryChartData()
+cd.categories = ["Đạt"]
+cd.add_series("Yêu cầu", (6,))
+gf = s.shapes.add_chart(XL_CHART_TYPE.DOUGHNUT, Inches(L), Inches(1.9), Inches(4.4), Inches(4.4), cd)
+ch = gf.chart
+ch.has_legend = ch.has_title = False
+ch.plots[0].series[0].points[0].format.fill.solid()
+ch.plots[0].series[0].points[0].format.fill.fore_color.rgb = DGREEN
+hole = ch.plots[0]._element
+hs = hole.find(qn("c:holeSize"))
+if hs is None:
+    hs = etree.SubElement(hole, qn("c:holeSize"))
+hs.set("val", "72")
+mid = text(s, L, 3.55, 4.4, 1.2, [[("6/6", {"size": 60, "bold": True, "color": DGREEN})]], align=PP_ALIGN.CENTER)
+req = [("Chặn USB trong 2 giây", "E03, E10"), ("Chuột, bàn phím không ảnh hưởng", "E05"),
+       ("3 chế độ hoạt động", f"{K22['dat']}/{K22['tong']} tích hợp"), ("Mật khẩu quản trị", f"{U22['dat']}/{U22['tong']} unit test"),
+       ("Không tắt được", "1052, 5, tự chạy lại"), ("Nhẹ máy", f"RAM {RAM_MAX} MB, CPU {CPU}%")]
+shs = [gf, mid]
+for i, (a, b) in enumerate(req):
+    y = 1.95 + i * 0.75
+    shs.append(check(s, 5.95, y + 0.25, 0.42))
+    shs.append(text(s, 6.35, y + 0.06, 3.9, 0.4, a, size=16, color=NAVY, bold=True))
+    shs.append(text(s, 10.0, y + 0.09, R - 10.0, 0.4, b, size=13, color=MUTED, align=PP_ALIGN.RIGHT))
+    shs.append(line(s, 6.35, y + 0.62, R, y + 0.62, SOFT, 0.75))
+animate(s, shs, step=70)
 
 # =========================== 19. Hạn chế ===========================
-s = slide(19, "Còn thiếu gì, và làm tiếp ra sao")
-hw = (CW - 0.8) / 2
-text(s, L, 1.85, hw, 0.45, "Hạn chế", size=20, color=RED, bold=True)
-text(s, L + hw + 0.8, 1.85, hw, 0.45, "Hướng phát triển", size=20, color=GREEN, bold=True)
-vline(s, L + hw + 0.4, 1.9, 4.5)
-lim = ["Admin chạy lệnh dưới quyền SYSTEM (PsExec), thay tệp exe hoặc vào Safe Mode vẫn vượt được",
-       "Chưa có chữ ký số: SmartScreen còn cảnh báo khi cài",
-       "Chưa chặn điện thoại (MTP), ổ CD/DVD, Bluetooth",
-       "Mới thử máy thật với ít loại USB"]
-dev = ["Driver lọc chế độ nhân: chống cả Admin có quyền SYSTEM",
-       "Mua chứng chỉ ký mã cho bộ cài",
-       "Máy chủ quản lý tập trung nhiều máy",
-       "Xác thực 2 yếu tố cho quản trị viên"]
-for col_x, items in ((L, lim), (L + hw + 0.8, dev)):
-    paras = [[("•  ", {"color": MUTED}), (t, {})] for t in items]
-    text(s, col_x, 2.5, hw, 4.0, paras, size=17, space=14, line=1.2)
+s = page(19, "Còn thiếu gì, và hướng làm tiếp")
+pairs = [("Admin dùng quyền SYSTEM (PsExec), Safe Mode vẫn vượt được", "Driver lọc chế độ nhân"),
+         ("Chưa có chữ ký số, SmartScreen còn cảnh báo", "Chứng chỉ ký mã cho bộ cài"),
+         ("Quản lý từng máy một", "Máy chủ quản lý tập trung, xác thực 2 yếu tố"),
+         ("Chưa chặn điện thoại (MTP), CD/DVD, Bluetooth; ít loại USB đã thử", "Mở rộng loại thiết bị, thử thêm USB thật")]
+shs = [text(s, L, 1.85, 5.5, 0.4, "HẠN CHẾ", size=13, color=RED, bold=True),
+       text(s, 7.6, 1.85, 5, 0.4, "HƯỚNG PHÁT TRIỂN", size=13, color=DGREEN, bold=True)]
+for i, (a, b) in enumerate(pairs):
+    y = 2.35 + i * 1.08
+    shs.append(shape(s, L, y, 5.9, 0.88, fill=C("FDF1F0"), kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12,
+                     label=a, size=14, color=INK, bold=False, align=PP_ALIGN.LEFT))
+    shs.append(line(s, 6.7, y + 0.44, 7.45, y + 0.44, MUTED, 2, arrow=True))
+    shs.append(shape(s, 7.6, y, R - 7.6, 0.88, fill=C("EEF8F1"), kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12,
+                     label=b, size=15, color=DGREEN, align=PP_ALIGN.LEFT))
+for sh in shs:
+    if sh.shape_type == 1:
+        sh.text_frame.margin_left = Inches(0.25)
+animate(s, shs, step=90)
 
 # =========================== 20. Cảm ơn ===========================
 s = prs.slides.add_slide(BLANK)
-rect(s, 0, 0, W, H, fill=NAVY)
-lg = rect(s, L, 0.6, 1.25, 1.0, fill=WHITE)
-picture(s, HINH / "logo-sgu.png", L + 0.08, 0.63, w=1.09, h=0.94, border=False)
-text(s, L, 2.6, 10, 1.0, "Cảm ơn thầy cô đã lắng nghe", size=48, color=WHITE, bold=True)
-text(s, L, 3.65, 10, 0.6, "Rất mong nhận được câu hỏi và góp ý để hoàn thiện sản phẩm", size=20, color=C("C7D2E0"))
-hline(s, L, 4.6, 1.2, C("6FA0E8"), 2.5)
-text(s, L, 4.9, 10, 1.0, [[("Phạm Văn Hưng  ·  MSSV 3120410225", {"bold": True})],
-                          [("github.com/hungphamwp/usbguard", {"color": C("9FC2F5")})]], size=17, color=WHITE, space=6)
-text(s, L, 7.0, 8, 0.3, "UsbGuard 1.3  ·  Seminar chuyên đề  ·  Trường Đại học Sài Gòn", size=10, color=C("8C9BB0"))
+SLIDES.append(s)
+if anh_bia.exists():
+    s.shapes.add_picture(str(_TMP / "bia.jpg"), 0, 0, Inches(W), Inches(H))
+ov = shape(s, 0, 0, W, H, fill=NAVY)
+if anh_bia.exists():
+    gradient(ov, [(0, "0B2545", 97), (60, "0B2545", 88), (100, "0B2545", 55)], angle=0)
+t1 = text(s, L, 2.5, 11, 1.0, "Cảm ơn thầy cô đã lắng nghe", size=50, color=WHITE, bold=True)
+t2 = text(s, L, 3.6, 11, 0.6, "Rất mong nhận được câu hỏi và góp ý để hoàn thiện sản phẩm", size=21, color=C("C7D2E0"))
+t3 = shape(s, L, 4.55, 1.0, 0.07, fill=SKY)
+t4 = text(s, L, 4.85, 10, 1.0, [[("Phạm Văn Hưng  ·  MSSV 3120410225", {"bold": True})],
+                                [("github.com/hungphamwp/usbguard", {"color": SKY})]], size=17, color=WHITE, space=6)
+animate(s, [t1, t2, t3, t4], step=200)
 
 if len(prs.slides) != TONG:
     raise SystemExit(f"[LỖI] Số slide {len(prs.slides)} khác {TONG}")
+for s in prs.slides:
+    transition(s)
 
 
 def main():
