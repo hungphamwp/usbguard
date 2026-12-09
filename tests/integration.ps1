@@ -235,7 +235,8 @@ Check 'TC37' 'Hết 30 giây khoá: đúng mật khẩu dùng lại được, b�
 # ---------- TC41-47: Admin sửa thẳng registry cấu hình (lỗi nhóm báo 07/12/2026, sửa ở 1.3) ----------
 Say ""; Say "--- TC41 Admin can thiệp khoá cấu hình HKLM\SOFTWARE\UsbGuard ---"
 $CfgKey = 'HKLM:\SOFTWARE\UsbGuard'
-Add-Type -TypeDefinition @'
+Add-Type -IgnoreWarnings -TypeDefinition @'
+#pragma warning disable
 using System;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
@@ -279,14 +280,14 @@ public static class Tamper {
     }
     // Mã băm hợp lệ theo đúng định dạng UsbGuard 1.2.x, cho mật khẩu do kẻ tấn công chọn.
     public static string Hash(string pw) {
-        var salt = new byte[16]; new RNGCryptoServiceProvider().GetBytes(salt);
+        var salt = new byte[16]; using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(salt);
         using (var d = new Rfc2898DeriveBytes(pw, salt, 600000, HashAlgorithmName.SHA256))
             return "pbkdf2-sha256$600000$" + Convert.ToBase64String(salt) + "$" + Convert.ToBase64String(d.GetBytes(32));
     }
 }
 '@
 function Cfg-Names { $k = Get-Item $CfgKey -ErrorAction SilentlyContinue; if ($k) { @($k.GetValueNames()) } else { @() } }
-function Cfg-Blob { (Get-ItemProperty $CfgKey -Name Config -ErrorAction SilentlyContinue).Config }
+function Cfg-Blob { $v = (Get-ItemProperty $CfgKey -Name Config -ErrorAction SilentlyContinue).Config; if ($v) { return ,([byte[]]$v) } else { return $null } }
 
 $blob = Cfg-Blob
 $names = Cfg-Names
