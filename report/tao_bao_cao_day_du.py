@@ -235,7 +235,7 @@ class BaoCaoDayDu(T.BaoCaoUsbGuard):
                 src = PROJECT_ROOT / "release" / b[1]
                 if "gui-quan-ly" in b[1]:   # ảnh trong hướng dẫn là bản cũ: dùng ảnh chụp từ lượt kiểm thử cắm USB mới nhất
                     src = T.kq.anh_gui()
-                self._hinh(src, b[2] or tieu_de_muc, rong=11.0 if "quan-ly" in b[1] else 8.0)
+                self._hinh(src, b[2] or tieu_de_muc, rong=14.5 if "quan-ly" in b[1] else 10.0)
 
         muc += 1
         self.h2(f"6.{muc}. Quy trình đề xuất khi triển khai cho một phòng máy")
@@ -257,7 +257,7 @@ class BaoCaoDayDu(T.BaoCaoUsbGuard):
                ("tien-trinh-04.png", "Windows 11 Pro: cắm ổ USB lạ, UsbGuard hiện thông báo chặn; ổ USB được phép vẫn nhận bình thường")]
         for f, t in cap:
             if (anh / f).exists():
-                self._hinh(anh / f, t, rong=12.5)
+                self._hinh(anh / f, t, rong=15.0)
 
     # ------------------------------ Phụ lục ------------------------------
     def tao_phu_luc(self):
@@ -318,7 +318,7 @@ class BaoCaoDayDu(T.BaoCaoUsbGuard):
                 p = E2E / f"anh-windows-{ver}" / f
                 if p.exists():
                     so += 1
-                    self.fig(p, f"Hình PL.{so}: {t}", width_cm=13.0)
+                    self.fig(p, f"Hình PL.{so}: {t}", width_cm=15.0)
 
         self.h2("Phụ lục I: Nhật ký phát triển và các phiên bản")
         self.p("Toàn bộ lịch sử thay đổi trích từ kho mã git (github.com/hungphamwp/usbguard), xếp theo thời gian. "

@@ -5,12 +5,52 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+import matplotlib.axes
 
 # Cấu hình font chữ hỗ trợ tiếng Việt có dấu
 plt.rcParams['font.sans-serif'] = ['Arial Unicode MS', 'Times New Roman', 'Arial', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 
 OUT_DIR = os.path.join(os.path.dirname(__file__), "hinh")
+
+# --- Cỡ hình khi in: mọi hình đặt rộng hết khổ chữ (16 cm). Vẽ ở khổ nhỏ hơn (TI_LE) để chữ
+# trong hình khi in ra không bị teo; bỏ dòng tiêu đề in hoa trong hình (chú thích dưới hình đã có);
+# lưu xong cắt bớt khoảng trắng thừa quanh hình.
+TI_LE = 0.78
+_subplots_goc = plt.subplots
+
+
+def _subplots(*a, figsize=(10, 6.5), **k):
+    return _subplots_goc(*a, figsize=(figsize[0] * TI_LE, figsize[1] * TI_LE), **k)
+
+
+plt.subplots = _subplots
+_text_goc = matplotlib.axes.Axes.text
+
+
+def _text(self, x, y, s, *a, **k):
+    if k.get("fontsize", 0) >= 12 and y >= 0.9 and s == s.upper() and not k.get("giu"):
+        return _text_goc(self, x, y, "", *a, **k)
+    k.pop("giu", None)
+    return _text_goc(self, x, y, s, *a, **k)
+
+
+matplotlib.axes.Axes.text = _text
+_savefig_goc = plt.savefig
+
+
+def _savefig(path, *a, **k):
+    _savefig_goc(path, *a, **k)
+    from PIL import Image, ImageChops
+    im = Image.open(path).convert("RGB")
+    nen = Image.new("RGB", im.size, im.getpixel((0, 0)))
+    bb = ImageChops.difference(im, nen).getbbox()
+    if bb:
+        m = 24
+        im.crop((max(bb[0] - m, 0), max(bb[1] - m, 0), min(bb[2] + m, im.width), min(bb[3] + m, im.height))).save(path)
+
+
+plt.savefig = _savefig
 os.makedirs(OUT_DIR, exist_ok=True)
 
 # Bảng màu chuẩn báo cáo kỹ thuật
@@ -30,45 +70,86 @@ C_DARK = "#262626"
 
 
 def draw_box(ax, x, y, w, h, title, lines, bg_color=C_LIGHT_BLUE, border_color=C_NAVY, title_color=C_NAVY, title_size=10, text_size=9, radius=0.015):
-    """Vẽ hộp bo góc; chữ luôn nằm gọn trong viền: dàn đều theo chiều cao hộp, tự thu nhỏ cỡ chữ nếu không vừa."""
+    """Vẽ hộp bo góc; chữ nằm gọn trong viền: dòng dài tự xuống dòng, chỉ thu nhỏ chữ (tối đa 30%) khi vẫn không vừa."""
+    import textwrap
     box = patches.FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={radius}",
                                  facecolor=bg_color, edgecolor=border_color, linewidth=1.5)
     ax.add_patch(box)
     fig = ax.figure
-    items = ([(title, True)] if title else []) + [(l, False) for l in lines]
-    if not items:
+    if not title and not lines:
         return
-    pad_x, pad_y = 0.015, 0.008
+    pad_x, pad_y = 0.014, 0.010
+    ax_w_in = fig.get_figwidth() * ax.get_position().width
+    ax_h_in = fig.get_figheight() * ax.get_position().height
+    yr = ax.get_ylim()[1] - ax.get_ylim()[0]
+    xr = ax.get_xlim()[1] - ax.get_xlim()[0]
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    inv = ax.transData.inverted()
+
+    def gioi(txt, sz, bold, rong):
+        # tách dòng theo độ rộng đo thật
+        so = max(8, int(rong * ax_w_in / xr * 72 / (sz * 0.50)))
+        while True:
+            tt = ax.text(0, 0, "", fontsize=sz, fontweight='bold' if bold else 'normal')
+            if txt.strip() == "":
+                tt.remove(); return [""]
+            thut = len(txt) - len(txt.lstrip())
+            lead = txt[:thut]
+            sub = "  " if txt.lstrip()[:1] in "•-" else ""
+            ds = textwrap.wrap(txt.strip(), width=so, initial_indent=lead, subsequent_indent=lead + sub) or [txt]
+            ok = True
+            for d in ds:
+                tt.set_text(d)
+                bb = tt.get_window_extent(renderer=r)
+                (a0, _), (a1, _) = inv.transform([(bb.x0, bb.y0), (bb.x1, bb.y1)])
+                if a1 - a0 > rong:
+                    ok = False
+            tt.remove()
+            if ok or so <= 8:
+                return ds
+            so -= 2
+
+    title_size, text_size = max(title_size, 10.5), max(text_size, 9.5)
+    rong = w - 2 * pad_x - 0.006
+
+    def rong_ok(txt, sz, bold):
+        tt = ax.text(0, 0, txt, fontsize=sz, fontweight='bold' if bold else 'normal')
+        bb = tt.get_window_extent(renderer=r)
+        (a0, _), (a1, _) = inv.transform([(bb.x0, bb.y0), (bb.x1, bb.y1)])
+        tt.remove()
+        return a1 - a0 <= rong
+
     k = 1.0
     while True:
         ts, bs = title_size * k, text_size * k
+        # cách 1: tự xuống dòng
+        items = []
+        if title:
+            items += [(d, True) for d in gioi(title, ts, True, rong)]
+        for l in lines:
+            items += [(d, False) for d in gioi(l, bs, False, rong)]
         sizes = [ts if t else bs for _, t in items]
-        # chiều cao 1 dòng (đơn vị trục) = cỡ chữ (pt) * 1.35 / 72 / chiều cao vùng trục (inch)
-        ax_h_in = fig.get_figheight() * ax.get_position().height
-        heights = [sz * 1.35 / 72 / ax_h_in * (ax.get_ylim()[1] - ax.get_ylim()[0]) for sz in sizes]
-        texts = []
-        cy = y + h - pad_y - (h - 2 * pad_y - sum(heights)) / 2 if sum(heights) < h - 2 * pad_y else y + h - pad_y
-        for (txt, is_title), sz, lh in zip(items, sizes, heights):
-            cy -= lh / 2
-            if is_title:
-                texts.append(ax.text(x + w / 2, cy, txt, ha='center', va='center', fontsize=sz, fontweight='bold', color=title_color))
-            else:
-                texts.append(ax.text(x + pad_x + 0.005, cy, txt, ha='left', va='center', fontsize=sz, color=C_DARK))
-            cy -= lh / 2
-        fig.canvas.draw()
-        r = fig.canvas.get_renderer()
-        inv = ax.transData.inverted()
-        too_wide = False
-        for t in texts:
-            bb = t.get_window_extent(renderer=r)
-            (x0, _), (x1, _) = inv.transform([(bb.x0, bb.y0), (bb.x1, bb.y1)])
-            if x0 < x + pad_x * 0.5 or x1 > x + w - pad_x * 0.5:
-                too_wide = True
-        if (not too_wide and sum(heights) <= h - 2 * pad_y) or k <= 0.55:
-            return
-        for t in texts:
-            t.remove()
-        k -= 0.05
+        heights = [sz * 1.32 / 72 / ax_h_in * yr for sz in sizes]
+        if sum(heights) <= h - 2 * pad_y:
+            break
+        # cách 2: giữ nguyên dòng, chỉ cần vừa
+        items = ([(title, True)] if title else []) + [(l, False) for l in lines]
+        sizes = [ts if t else bs for _, t in items]
+        heights = [sz * 1.32 / 72 / ax_h_in * yr for sz in sizes]
+        if sum(heights) <= h - 2 * pad_y and all(rong_ok(t, sz, b) for (t, b), sz in zip(items, sizes)):
+            break
+        if k <= 0.5:
+            break
+        k -= 0.04
+    cy = y + h - pad_y - max(0, (h - 2 * pad_y - sum(heights)) / 2)
+    for (txt, is_title), sz, lh in zip(items, sizes, heights):
+        cy -= lh / 2
+        if is_title:
+            ax.text(x + w / 2, cy, txt, ha='center', va='center', fontsize=sz, fontweight='bold', color=title_color)
+        else:
+            ax.text(x + pad_x + 0.004, cy, txt, ha='left', va='center', fontsize=sz, color=C_DARK)
+        cy -= lh / 2
 
 
 def draw_arrow(ax, x1, y1, x2, y2, label="", color=C_NAVY, lw=1.5, style="->", label_pos=0.5, label_offset=0.02, label_side="top"):
@@ -94,7 +175,7 @@ def draw_arrow(ax, x1, y1, x2, y2, label="", color=C_NAVY, lw=1.5, style="->", l
 # HÌNH 1: Kiến trúc 3 tầng chặn ở mức hệ điều hành và lớp gỡ thiết bị
 # ==============================================================================
 def ve_hinh1():
-    fig, ax = plt.subplots(figsize=(10, 7.6), dpi=200)
+    fig, ax = plt.subplots(figsize=(10, 9.6), dpi=200)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis('off')
@@ -149,7 +230,7 @@ def ve_hinh1():
 # HÌNH 2: Sơ đồ thành phần hệ thống
 # ==============================================================================
 def ve_hinh2():
-    fig, ax = plt.subplots(figsize=(10, 6.5), dpi=200)
+    fig, ax = plt.subplots(figsize=(10, 9.5), dpi=200)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis('off')
@@ -295,7 +376,7 @@ def ve_hinh3():
 # HÌNH 4: Sơ đồ luồng vòng kiểm tra (Worker.Tick)
 # ==============================================================================
 def ve_hinh4():
-    fig, ax = plt.subplots(figsize=(9, 7.5), dpi=200)
+    fig, ax = plt.subplots(figsize=(9, 11.5), dpi=200)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis('off')
@@ -490,7 +571,7 @@ def ve_hinh6():
 # HÌNH 7: Cây thiết bị USB và ranh giới gỡ
 # ==============================================================================
 def ve_hinh7():
-    fig, ax = plt.subplots(figsize=(10, 6.5), dpi=200)
+    fig, ax = plt.subplots(figsize=(10, 9.5), dpi=200)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis('off')
@@ -628,7 +709,7 @@ def ve_hinh8():
 # HÌNH 9: Thiết kế bảo mật PBKDF2 & Phân quyền Registry DACL
 # ==============================================================================
 def ve_hinh9():
-    fig, ax = plt.subplots(figsize=(10, 6.5), dpi=200)
+    fig, ax = plt.subplots(figsize=(10, 8.2), dpi=200)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis('off')
@@ -714,17 +795,17 @@ def ve_hinh10_terminal():
     log_lines.append(("", "#CCCCCC", False))
     for _l in _raw:
         if _l.startswith("[ĐẠT] ") and _l[6:11] in _keep:
-            log_lines.append((_l if len(_l) <= 95 else _l[:94] + "…", "#4EC9B0", True))
+            log_lines.append((_l if len(_l) <= 88 else _l[:87] + "…", "#4EC9B0", True))
         elif _l.startswith("[LỖI] "):
-            log_lines.append((_l[:95], "#F48771", True))
+            log_lines.append((_l[:88], "#F48771", True))
     log_lines.append(("", "#CCCCCC", False))
     log_lines.append((([_l for _l in _raw if _l.startswith("=== KẾT QUẢ")] or ["=== KẾT QUẢ ==="])[0], "#4EC9B0", True))
 
     y_pos = 0.88
-    line_h = 0.035
+    line_h = 0.046
     for text, color, is_bold in log_lines:
         if text:
-            ax.text(0.05, y_pos, text, ha='left', va='center', fontsize=7.8,
+            ax.text(0.05, y_pos, text, ha='left', va='center', fontsize=9.2,
                     fontweight='bold' if is_bold else 'normal', color=color, fontfamily="Arial Unicode MS")
         y_pos -= line_h
 
@@ -737,7 +818,7 @@ def ve_hinh10_terminal():
 # HÌNH 11: Các bước của bộ cài setup.exe
 # ==============================================================================
 def ve_hinh11():
-    fig, ax = plt.subplots(figsize=(10, 4.6), dpi=200)
+    fig, ax = plt.subplots(figsize=(10, 6.0), dpi=200)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis('off')

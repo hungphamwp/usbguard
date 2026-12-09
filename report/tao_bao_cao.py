@@ -201,6 +201,20 @@ def h3_sub(title_text):
     return parse_xml(f'<w:p {NS}><w:pPr>{ppr}</w:pPr>{runs(title_text, 26, True, True, "Times New Roman")}</w:p>')
 
 
+def _khung_anh(path):
+    """Ảnh chụp màn hình: thêm viền xám mảnh cho gọn gàng khi in (sơ đồ hinh*.png giữ nguyên)."""
+    path = pathlib.Path(path)
+    if path.name.startswith("hinh") or path.name.startswith("logo"):
+        return path
+    from PIL import Image, ImageOps
+    import tempfile
+    im = Image.open(path).convert("RGB")
+    im = ImageOps.expand(im, border=max(2, im.width // 500), fill="#9AA5B1")
+    ra = pathlib.Path(tempfile.gettempdir()) / f"khung_{path.stem}.png"
+    im.save(ra)
+    return ra
+
+
 def img_para(doc, path, width_cm=15.0):
     """Chèn ảnh căn giữa vào tài liệu."""
     p = doc.add_paragraph()
@@ -208,6 +222,7 @@ def img_para(doc, path, width_cm=15.0):
     p.paragraph_format.keep_with_next = True
     p.paragraph_format.space_before = Pt(8)
     p.paragraph_format.space_after = Pt(4)
+    path = _khung_anh(path)
     p.add_run().add_picture(str(path), width=Cm(width_cm))
     el = p._p
     el.getparent().remove(el)
@@ -290,6 +305,11 @@ class BaoCaoUsbGuard:
         # Thêm trường PAGE vào footer
         footer_p._p.append(parse_xml(f'<w:fldSimple {NS} w:instr="PAGE"><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="22"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple>'))
         
+        # Đầu trang các trang sau bìa: tên đề tài, chữ nghiêng nhỏ, gạch chân mảnh
+        header_p = section.header.paragraphs[0]
+        header_p._p.append(parse_xml(f'<w:pPr {NS}><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="7F8C9A"/></w:pBdr><w:spacing w:after="0"/><w:jc w:val="right"/></w:pPr>'))
+        header_p._p.append(parse_xml(f'<w:r {NS}><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:i/><w:color w:val="595959"/><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">Seminar Chuyên đề  |  Phần mềm chặn USB UsbGuard</w:t></w:r>'))
+
         self.body = self.doc.element.body
         self.sect_pr = list(self.body.iterchildren())[-1]
 
@@ -639,7 +659,7 @@ class BaoCaoUsbGuard:
         self.b("**Quản trị viên (Administrator):** Là người có quyền quản trị cao nhất trên máy tính và nắm mật khẩu quản trị UsbGuard. Quản trị viên có toàn quyền cài đặt, tạm dừng, cấu hình whitelist, đổi mật khẩu và gỡ cài đặt hệ thống.")
         self.b("**Hệ điều hành Windows (Windows OS / SCM):** Là môi trường nền tảng thực thi dịch vụ, phát sinh sự kiện cắm rút phần cứng qua WMI, quản lý phân quyền và kích hoạt cơ chế tự phục hồi dịch vụ sau sự cố.")
         
-        self.fig("hinh3_so_do_ca_su_dung.png", "Hình 3.1: Sơ đồ ca sử dụng của hệ thống UsbGuard", width_cm=12.5)
+        self.fig("hinh3_so_do_ca_su_dung.png", "Hình 3.1: Sơ đồ ca sử dụng của hệ thống UsbGuard", width_cm=16)
 
         self.h2("3.3. Thiết kế kiến trúc 3 tầng chặn và lớp gỡ thiết bị (Defense in Depth)")
         self.p("Nguyên lý phòng thủ đa tầng (Defense in Depth) được áp dụng trong UsbGuard nhằm đảm bảo không có khe hở nào cho phép thiết bị USB trái phép hoạt động. Kiến trúc gồm 3 tầng chặn ở mức hệ điều hành (do `Enforcer.cs` đặt) và 1 lớp gỡ thiết bị chủ động (do `UsbDisks.cs` thực hiện):")
@@ -649,7 +669,7 @@ class BaoCaoUsbGuard:
         self.b("**Lớp gỡ thiết bị (`UsbDisks.cs`):** Tuyến dự phòng chủ động cho thiết bị đã được nạp sẵn (cắm trước khi dịch vụ chạy, hoặc đang ở chế độ danh sách cho phép). Lớp này quét ổ đĩa qua SetupAPI, xác định bus qua IOCTL, gỡ bằng `CM_Request_Device_Eject`, buộc tháo ổ khi đang mở tệp và nạp lại thiết bị khi bỏ chặn.")
         self.p("Cả 3 tầng đều là cơ chế chuẩn mà doanh nghiệp vẫn đặt qua Group Policy hoặc Intune, nên không gây xung đột với công cụ quản trị sẵn có. Dịch vụ gọi lại `Enforcer.Block()` mỗi chu kỳ nên nếu ai đó đổi tay giá trị Registry thì dịch vụ tự sửa lại.")
 
-        self.fig("hinh1_kien_truc_3_tang.png", "Hình 3.2: Kiến trúc 3 tầng chặn và lớp gỡ thiết bị của UsbGuard", width_cm=11.5)
+        self.fig("hinh1_kien_truc_3_tang.png", "Hình 3.2: Kiến trúc 3 tầng chặn và lớp gỡ thiết bị của UsbGuard", width_cm=15.5)
 
         self.h2("3.4. Thiết kế tầng chặn thứ 3: cấm cài đặt thiết bị lưu trữ USB")
         self.p("Tầng 1 và tầng 2 chặn ở khâu nạp driver và truy cập dữ liệu, nhưng Windows vẫn có thể cài nút thiết bị cho ổ USB mới. Tầng 3 chặn sớm hơn, ngay ở khâu cài đặt thiết bị, bằng chính sách Windows \"Device Installation Restrictions\":")
@@ -677,7 +697,7 @@ class BaoCaoUsbGuard:
         self.b("**Khối bảo mật & Lưu trữ:** `Auth.cs` (băm PBKDF2-SHA256), `AdminAuth.cs` (kiểm tra mật khẩu và khoá chống dò), `Settings.cs` (đọc ghi HKLM\\SOFTWARE\\UsbGuard), `Reg.cs` (phân quyền DACL).")
         self.b("**Khối hạ tầng tầng thấp:** `Native.cs` (khai báo P/Invoke Win32 API), `Sys.cs` (thực thi tiến trình phụ trợ), `Log.cs` (nhật ký hệ thống), `Constants.cs` (hằng số).")
 
-        self.fig("hinh2_so_do_thanh_phan.png", "Hình 3.3: Sơ đồ thành phần hệ thống và các tệp mã nguồn", width_cm=14.0)
+        self.fig("hinh2_so_do_thanh_phan.png", "Hình 3.3: Sơ đồ thành phần hệ thống và các tệp mã nguồn", width_cm=16)
 
         self.h2("3.7. Thiết kế luồng xử lý vòng kiểm tra dịch vụ (Worker.Tick)")
         self.p("Trái tim của dịch vụ là phương thức `Worker.Tick`. Mỗi khi được kích hoạt (bởi sự kiện WMI tức thì hoặc bởi Timer định kỳ 2 giây), luồng xử lý thực hiện tuần tự các bước:")
@@ -689,7 +709,7 @@ class BaoCaoUsbGuard:
         self.b("Bước 6: Duyệt `UsbDisks.PresentUsbStorage()` để báo người dùng về thiết bị bị chặn ngay từ driver, và nạp lại 1 lần USB được phép nhưng đang ở trạng thái lỗi.")
         self.b("Bước 7 (bản 1.2): Gọi `ReviveEjected` để ghi nhớ cổng USB và \"rút ra cắm lại bằng phần mềm\" USB được phép đã bị tháo (mục 3.14).")
 
-        self.fig("hinh4_luong_vong_kiem_tra.png", "Hình 3.4: Lưu đồ thực thi chi tiết của vòng kiểm tra Worker.Tick", width_cm=10.5)
+        self.fig("hinh4_luong_vong_kiem_tra.png", "Hình 3.4: Lưu đồ thực thi chi tiết của vòng kiểm tra Worker.Tick", width_cm=14.5)
 
         self.h2("3.8. Thiết kế chuyển đổi trạng thái 3 chế độ hoạt động")
         self.p("UsbGuard vận hành linh hoạt dựa trên máy trạng thái hữu hạn với 3 chế độ hoạt động rõ ràng:")
@@ -697,14 +717,14 @@ class BaoCaoUsbGuard:
         self.b("**Chế độ 2 — DANH SÁCH CHO PHÉP (Allow List):** Tự động kích hoạt khi danh sách Whitelist có ít nhất 1 mục. Driver lưu trữ được mở lại (`Start = 3`), gỡ `Deny_All` và các mục của tầng 3 để hệ thống nhận diện thiết bị. Lớp gỡ giám sát và gỡ ngay bất kỳ ổ USB nào không có ID khớp với Whitelist.")
         self.b("**Chế độ 3 — TẠM DỪNG (Paused):** Được kích hoạt khi quản trị viên tạm dừng (lệnh `pause <số_phút>` hoặc nút \"Tạm dừng chặn\") với đúng mật khẩu. Hệ thống mở lại toàn bộ driver, nạp lại thiết bị đang bị chặn và tạm dừng cơ chế quét gỡ. Hết thời gian, hệ thống tự quay về trạng thái chặn.")
 
-        self.fig("hinh5_trang_thai_3_che_do.png", "Hình 3.5: Sơ đồ chuyển đổi giữa 3 chế độ hoạt động của UsbGuard", width_cm=12.0)
+        self.fig("hinh5_trang_thai_3_che_do.png", "Hình 3.5: Sơ đồ chuyển đổi giữa 3 chế độ hoạt động của UsbGuard", width_cm=16)
 
         self.h2("3.9. Thiết kế cây thiết bị và ranh giới cô lập an toàn")
         self.p("Vấn đề khó khăn của các phần mềm chặn USB là nguy cơ ngắt nhầm chuột hoặc bàn phím cắm chung cổng hub USB. Để giải quyết vấn đề này, UsbGuard thiết lập 1 ranh giới cô lập phần cứng chuẩn xác:")
         self.b("Lớp gỡ chỉ nhắm vào giao diện đĩa `GUID_DEVINTERFACE_DISK` và kiểm tra `BusType == BusTypeUsb` (giá trị 7). Chuột, bàn phím thuộc giao diện `GUID_DEVINTERFACE_HID` nên bị bỏ qua ngay từ vòng lọc đầu tiên. Tầng 3 cũng chỉ nhắm lớp 08 nên không ảnh hưởng thiết bị HID.")
         self.b("Khi duyệt cây thiết bị để tìm ID và gỡ bỏ, hằng số `MaxDepth = 2` giới hạn việc duyệt chỉ đi từ Nút đĩa (Disk Node) lên Nút thiết bị USB cha (Parent USB Node). Ứng dụng **không duyệt tiếp lên Nút Hub (USB Generic Hub hoặc Root Hub)**, nên cổng hub vật lý vẫn duy trì tín hiệu cho chuột, bàn phím.")
 
-        self.fig("hinh7_cay_thiet_bi_usb.png", "Hình 3.6: Cây thiết bị PnP và ranh giới gỡ bỏ an toàn tránh ảnh hưởng hub", width_cm=12.0)
+        self.fig("hinh7_cay_thiet_bi_usb.png", "Hình 3.6: Cây thiết bị PnP và ranh giới gỡ bỏ an toàn tránh ảnh hưởng hub", width_cm=16)
 
         self.h2("3.10. Thiết kế cấu trúc lưu trữ cấu hình trong Windows Registry")
         self.p("Toàn bộ cấu hình của UsbGuard nằm tại `HKLM\\SOFTWARE\\UsbGuard`. Từ bản 1.3, các thông tin cần bảo vệ (mật khẩu, whitelist, tạm dừng, bộ đếm nhập sai) không còn là các giá trị dạng chữ riêng lẻ mà gộp vào 1 khối nhị phân `Config` đã mã hoá (mục 3.15):")
@@ -725,7 +745,7 @@ class BaoCaoUsbGuard:
         self.b("**Lớp phân quyền truy cập DACL:** Người dùng thông thường không có quyền gửi mã điều khiển tới SCM hoặc chỉnh sửa cấu hình dịch vụ. Mọi lệnh `sc stop`, `sc delete`, `sc config` từ người dùng thường đều bị chặn với mã lỗi `5 (ERROR_ACCESS_DENIED)`.")
         self.b("**Lớp phục hồi tự động sau sự cố (`sc.exe failure`):** Nếu tiến trình `UsbGuard.exe` bị cưỡng chế kết thúc (`taskkill /F` từ quyền Administrator), cấu hình phục hồi ra lệnh cho Windows chạy lại tiến trình sau khoảng 5 giây (`actions= restart/5000/restart/30000`).")
 
-        self.fig("hinh8_co_che_khong_tat_duoc.png", "Hình 3.7: Cơ chế 'không tắt được' và tự phục hồi dịch vụ của UsbGuard", width_cm=12.0)
+        self.fig("hinh8_co_che_khong_tat_duoc.png", "Hình 3.7: Cơ chế 'không tắt được' và tự phục hồi dịch vụ của UsbGuard", width_cm=16)
 
         self.h2("3.12. Thiết kế bảo mật thông tin và phân quyền Registry DACL")
         self.p("Hệ thống áp dụng các tiêu chuẩn an ninh thông tin nghiêm ngặt để bảo vệ toàn vẹn dữ liệu cấu hình:")
@@ -734,7 +754,7 @@ class BaoCaoUsbGuard:
         self.b("**Băm mật khẩu (từ bản 1.2):** PBKDF2-HMAC-SHA256, muối ngẫu nhiên 16 byte, 600000 vòng (trước đây là SHA1, 100000 vòng). Mã băm của bản cũ vẫn dùng được và được băm lại ở lần nhập đúng kế tiếp (`Auth.NeedsRehash`).")
         self.b("**Chống dò mật khẩu (`AdminAuth.cs`):** Số lần sai lưu trong khối cấu hình mã hoá do dịch vụ giữ (cả Administrator cũng không sửa được) nên đóng mở lại phần mềm không xóa được. Sai 4 lần đầu chưa khoá; lần thứ 5 khoá 30 giây, mỗi lần sai tiếp gấp đôi, tối đa 1 giờ; nhập đúng thì về 0. Giao diện, dòng lệnh và trình gỡ dùng chung 1 hàm kiểm tra.")
 
-        self.fig("hinh9_mo_hinh_bao_mat_pbkdf2.png", "Hình 3.8: Thiết kế bảo mật mật khẩu PBKDF2 và phân quyền DACL", width_cm=13.0)
+        self.fig("hinh9_mo_hinh_bao_mat_pbkdf2.png", "Hình 3.8: Thiết kế bảo mật mật khẩu PBKDF2 và phân quyền DACL", width_cm=16)
 
         self.h2("3.13. Thiết kế quy trình gỡ cài đặt an toàn có xác thực mật khẩu")
         self.p("Vì dịch vụ không nhận lệnh Stop trực tiếp, quy trình gỡ cài đặt đi qua kênh điều khiển của chính dịch vụ:")
@@ -742,7 +762,7 @@ class BaoCaoUsbGuard:
         self.b("Chương trình gửi lệnh `uninstall` kèm mật khẩu qua named pipe `\\\\.\\pipe\\UsbGuard.Control`. Dịch vụ tự kiểm mật khẩu; đúng thì ngừng ghi cấu hình, trả quyền ghi khoá cấu hình cho Administrators để trình gỡ xoá được, rồi tự dừng. Bản 1.2.1 trở về trước dùng cờ `Uninstalling` trong Registry: Administrator đặt cờ này bằng regedit là dừng được dịch vụ mà không cần mật khẩu, nên bản 1.3 bỏ cờ đó.")
         self.b("Tiến trình gỡ chờ dịch vụ dừng hẳn (tối đa 20 giây), xóa dịch vụ khỏi SCM (`sc delete`), trả lại cấu hình Windows (`USBSTOR Start = 3`, xóa `Deny_All`, xóa các mục `UsbGuardN` của tầng 3 và giữ nguyên mục của công ty), bật lại và nạp lại thiết bị bị chặn, xóa khóa `HKLM\\SOFTWARE\\UsbGuard` và các tệp cài đặt.")
 
-        self.fig("hinh6_luong_go_cai_dat.png", "Hình 3.9: Quy trình gỡ cài đặt bảo mật và khôi phục cài đặt gốc Windows", width_cm=11.0)
+        self.fig("hinh6_luong_go_cai_dat.png", "Hình 3.9: Quy trình gỡ cài đặt bảo mật và khôi phục cài đặt gốc Windows", width_cm=14)
 
         self.h2("3.14. Thiết kế nạp lại USB đã bị Windows tháo (bản 1.2)")
         self.p("Lượt thử trên máy Windows thật (mục 5.6) cho thấy 2 vấn đề: (a) USB bị chặn lúc đang cắm thì Windows \"tháo an toàn\" (mã 47), nên khi được cho phép hoặc tạm dừng phải rút ra cắm lại mới dùng được; (b) USB đó có lúc biến khỏi danh sách trong phần mềm. Bản 1.2 xử lý bằng `UsbPorts.cs` và `Worker.ReviveEjected`:")
@@ -950,7 +970,7 @@ private static int ForceDismount(UsbDisk d)
 
         self.h2("4.5. Giao diện quản lý")
         self.p("Để người dùng không rành dòng lệnh vẫn quản trị được, UsbGuard có giao diện quản lý WinForms (`src/Gui.cs`), mở bằng lối tắt trên Start Menu hoặc Desktop. Giao diện tự xin quyền Administrator (UAC), cập nhật trạng thái mỗi 2 giây. Từ bản 1.3 giao diện không tự ghi cấu hình: mọi thay đổi gửi qua kênh điều khiển để dịch vụ kiểm mật khẩu và ghi.")
-        self.fig(kq.anh_gui(), "Hình 4.1: Giao diện quản lý UsbGuard ở chế độ danh sách cho phép", width_cm=11.0)
+        self.fig(kq.anh_gui(), "Hình 4.1: Giao diện quản lý UsbGuard ở chế độ danh sách cho phép", width_cm=14.5)
         headers_gui = ["Thành phần", "Chức năng"]
         widths_gui = [2800, 6271]
         rows_gui = [
@@ -965,7 +985,7 @@ private static int ForceDismount(UsbDisk d)
 
         self.h2("4.6. Bộ cài đặt setup.exe")
         self.p("Bộ cài `UsbGuard-Setup-<phiên bản>.exe` được đóng gói bằng Inno Setup 6 (`installer/UsbGuard.iss`), giao diện tiếng Việt, giúp người dùng cài UsbGuard như phần mềm Windows thông thường:")
-        self.fig("hinh11_bo_cai_setup.png", "Hình 4.2: Các bước của bộ cài setup.exe và trình gỡ cài đặt", width_cm=12.5)
+        self.fig("hinh11_bo_cai_setup.png", "Hình 4.2: Các bước của bộ cài setup.exe và trình gỡ cài đặt", width_cm=16)
         headers_set = ["Tính năng", "Mô tả"]
         widths_set = [3000, 6071]
         rows_set = [
@@ -1066,7 +1086,7 @@ private static int ForceDismount(UsbDisk d)
             rows_it.append([c["id"], c["ten"], kq_chu(c["dat"]), kq_chu(c25["dat"]) if c25 else "Thiếu"])
         self.tbl("TBL_IT", f"Bảng 5.2: Kết quả {t22['tong']} ca kiểm thử tích hợp trên Windows Server", headers_it, rows_it, widths_it, ["center", "left", "center", "center"], sz=19)
 
-        self.fig("hinh10_terminal_log.png", f"Hình 5.1: Nhật ký chạy kiểm thử tích hợp {t22['tong']} ca trên Windows Server", width_cm=11.5)
+        self.fig("hinh10_terminal_log.png", f"Hình 5.1: Nhật ký chạy kiểm thử tích hợp {t22['tong']} ca trên Windows Server", width_cm=16)
 
         self.p("Các thông số đo thời gian phản ứng ghi nhận qua kiểm thử tích hợp trên 2 nền tảng Windows Server:")
         self.b(f"**Thời gian tự sửa Registry (`tu_sua_ms`):** Khi sửa tay `USBSTOR\\Start = 3`, dịch vụ phát hiện và khôi phục `Start = 4` sau **{t22['tu_sua_ms']} ms** (Windows Server 2022) và **{t25['tu_sua_ms']} ms** (Windows Server 2025).")
@@ -1080,7 +1100,7 @@ private static int ForceDismount(UsbDisk d)
         self.b("**Máy ảo:** Runner Ubuntu bật KVM chạy Windows 10 Pro và Windows 11 Pro trong QEMU (dockur/windows).")
         self.b("**Ổ USB:** Ổ QEMU `usb-storage` cắm nóng vào cổng USB 3 (xHCI) bằng lệnh `device_add` và `device_del` của QEMU monitor. Windows nhận đúng như USB flash disk thật: bus USB, driver USBSTOR, có ký tự ổ và ghi được tệp (ca E01). Ca E05 còn cắm thêm bàn phím USB.")
         self.b("**Mã nguồn kiểm thử:** `tests/e2e/e2e-usb.ps1` (chạy trong Windows), `tests/e2e/host.py` (điều khiển cắm rút từ máy chủ) và `.github/workflows/e2e-usb.yml`.")
-        self.fig("hinh12_moi_truong_e2e.png", "Hình 5.2: Môi trường kiểm thử cắm USB thật", width_cm=12.0)
+        self.fig("hinh12_moi_truong_e2e.png", "Hình 5.2: Môi trường kiểm thử cắm USB thật", width_cm=16)
         self.p(f"Kết quả: **{kqs(w10)} ca đạt trên {w10['he_dieu_hanh'].replace('Microsoft ', '')}** và **{kqs(w11)} ca đạt trên {w11['he_dieu_hanh'].replace('Microsoft ', '')}**. Bảng 5.3 liệt kê từng ca:")
         headers_e2e = ["Mã ca", "Ca kiểm thử cắm USB thật", "Windows 10", "Windows 11"]
         widths_e2e = [800, 5771, 1250, 1250]
@@ -1097,8 +1117,8 @@ private static int ForceDismount(UsbDisk d)
         self.b(f"**Cho phép USB đang cắm không cần rút ra:** sau lệnh tạm dừng (E06) USB ghi được sau {ms(w10, 'E06')} ms (Windows 10) và {ms(w11, 'E06')} ms (Windows 11); sau khi thêm serial vào danh sách cho phép (E09) là {ms(w10, 'E09')} ms và {ms(w11, 'E09')} ms.")
         self.b(f"**Rút ra cắm lại USB được phép (E12):** ghi được sau {ms(w10, 'E12')} ms (Windows 10) và {ms(w11, 'E12')} ms (Windows 11) tính từ lúc bắt đầu theo dõi ổ.")
 
-        self.fig(pathlib.Path(PROJECT_ROOT / "release" / "anh" / "thong-bao-chan.png"), "Hình 5.3: Hộp thoại UsbGuard báo người dùng khi USB bị chặn", width_cm=7.5)
-        self.fig(w11["anh_dir"] / "gui-quan-ly.png", "Hình 5.4: Windows 11 Pro, giao diện quản lý khi chặn USB lạ", width_cm=8.0)
+        self.fig(pathlib.Path(PROJECT_ROOT / "release" / "anh" / "thong-bao-chan.png"), "Hình 5.3: Hộp thoại UsbGuard báo người dùng khi USB bị chặn", width_cm=10)
+        self.fig(w11["anh_dir"] / "gui-quan-ly.png", "Hình 5.4: Windows 11 Pro, giao diện quản lý khi chặn USB lạ", width_cm=14.5)
 
         self.h2("5.5. 3 lỗi phát hiện khi cắm USB thật và cách sửa")
         self.p("Ở bản 1.1, lần chạy kiểm thử cắm USB đầu tiên (khi đó có 17 ca) chỉ đạt 11/17 ca. Việc cắm USB thật đã phát hiện 3 lỗi mà kiểm thử trên Windows Server không bắt được. Sau khi sửa cả 3 lỗi, bộ kiểm thử khi đó đạt đủ 17 ca trên cả Windows 10 và Windows 11. Ở bản 1.2 bộ kiểm thử có thêm 3 ca (E18 đến E20), bản 1.2.1 thêm ca E21, và đạt toàn bộ (Bảng 5.3).")
