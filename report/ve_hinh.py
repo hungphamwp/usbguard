@@ -99,7 +99,7 @@ def ve_hinh1():
     ax.set_ylim(0, 1)
     ax.axis('off')
 
-    ax.text(0.5, 0.975, "KIẾN TRÚC 3 TẦNG CHẶN VÀ LỚP GỠ THIẾT BỊ CỦA USBGUARD 1.2",
+    ax.text(0.5, 0.975, "KIẾN TRÚC 3 TẦNG CHẶN VÀ LỚP GỠ THIẾT BỊ CỦA USBGUARD",
             ha='center', va='center', fontsize=13, fontweight='bold', color=C_NAVY)
 
     # Cột trái
@@ -181,12 +181,18 @@ def ve_hinh2():
              bg_color=C_VERY_LIGHT_BLUE, border_color=C_BLUE)
 
     # Nhóm 3: Lưu trữ cấu hình & Bảo mật
-    draw_box(ax, 0.70, 0.64, 0.26, 0.27, "Bảo mật & Cấu hình",
-             ["• Settings.cs: Lưu HKLM\\SOFTWARE",
-              "  (AuthHash, Whitelist, PauseUntil)",
-              "• Auth.cs: PBKDF2-SHA256, 600000 vòng",
-              "• AdminAuth.cs: khoá tăng dần khi sai",
-              "• Reg.cs: Thiết lập DACL an toàn"],
+    draw_box(ax, 0.70, 0.46, 0.27, 0.45, "Bảo mật & Cấu hình",
+             ["• Control.cs: kênh điều khiển",
+              "  named pipe (CLI/GUI -> dịch vụ)",
+              "• ConfigStore.cs: khối Config",
+              "  mã hoá DPAPI, tự ghi lại",
+              "• ConfigData.cs: định dạng khối",
+              "• Settings.cs: khoá HKLM\\SOFTWARE",
+              "• Acl.cs: chủ sở hữu SYSTEM,",
+              "  Admins chỉ đọc",
+              "• Auth.cs: PBKDF2-SHA256 600000",
+              "• AdminAuth.cs: khoá khi sai",
+              "• Reg.cs: tiện ích Registry"],
              bg_color=C_LIGHT_GREEN, border_color=C_GREEN, title_color=C_GREEN)
 
     # Nhóm 4: Tương tác Hệ thống tầng thấp (P/Invoke)
@@ -201,7 +207,7 @@ def ve_hinh2():
              bg_color=C_LIGHT_GRAY, border_color=C_GRAY, title_color=C_DARK)
 
     # Mũi tên tương tác
-    draw_arrow(ax, 0.32, 0.72, 0.36, 0.72, "Gọi dịch vụ", C_NAVY)
+    draw_arrow(ax, 0.32, 0.72, 0.36, 0.72, "Pipe", C_NAVY)
     draw_arrow(ax, 0.66, 0.75, 0.70, 0.75, "", C_NAVY)
     draw_arrow(ax, 0.50, 0.50, 0.50, 0.42, "P/Invoke API", C_NAVY)
 
@@ -226,7 +232,7 @@ def ve_hinh3():
     sys_box = patches.FancyBboxPatch((0.26, 0.05), 0.48, 0.86, boxstyle="round,pad=0,rounding_size=0.02",
                                      facecolor="#FAFAFA", edgecolor=C_NAVY, linewidth=2, linestyle='--')
     ax.add_patch(sys_box)
-    ax.text(0.50, 0.88, "HỆ THỐNG USBGUARD 1.2", ha='center', va='center', fontsize=11, fontweight='bold', color=C_NAVY)
+    ax.text(0.50, 0.88, "HỆ THỐNG USBGUARD", ha='center', va='center', fontsize=11, fontweight='bold', color=C_NAVY)
 
     # Actor 1: Người dùng thường (bên trái)
     ax.plot(0.10, 0.70, 'o', markersize=14, color=C_NAVY)
@@ -307,19 +313,19 @@ def ve_hinh4():
     draw_arrow(ax, 0.50, 0.89, 0.50, 0.85, "", C_NAVY)
 
     # Bước 2: Kiểm tra cờ Uninstalling
-    draw_box(ax, 0.32, 0.69, 0.36, 0.06, "Cờ Settings.Uninstalling = 1?",
-             ["Kiểm tra yêu cầu gỡ cài đặt"], bg_color=C_LIGHT_BLUE, border_color=C_NAVY, title_size=9, text_size=8)
+    draw_box(ax, 0.32, 0.69, 0.36, 0.06, "ConfigStore.Verify()",
+             ["Khối Config bị sửa/xoá?"], bg_color=C_LIGHT_BLUE, border_color=C_NAVY, title_size=9, text_size=8)
     draw_arrow(ax, 0.50, 0.79, 0.50, 0.75, "", C_NAVY)
 
     # Nhánh Uninstalling = True -> Dừng
-    draw_box(ax, 0.75, 0.69, 0.21, 0.06, "Dừng dịch vụ",
-             ["_timer.Stop(); Stop();"], bg_color=C_LIGHT_RED, border_color=C_RED, title_size=9, text_size=8)
-    draw_arrow(ax, 0.68, 0.72, 0.75, 0.72, "Đúng", C_RED)
+    draw_box(ax, 0.75, 0.69, 0.23, 0.06, "Ghi lại bản gốc",
+             ["khoá quyền, Log.Warn"], bg_color=C_LIGHT_RED, border_color=C_RED, title_size=9, text_size=8)
+    draw_arrow(ax, 0.68, 0.72, 0.75, 0.72, "Có", C_RED)
 
     # Bước 3: Kiểm tra IsPaused
-    draw_box(ax, 0.32, 0.58, 0.36, 0.06, "Trạng thái Settings.IsPaused?",
+    draw_box(ax, 0.32, 0.58, 0.36, 0.06, "Cấu hình đang tạm dừng?",
              ["Thời gian tạm dừng còn hiệu lực?"], bg_color=C_LIGHT_BLUE, border_color=C_NAVY, title_size=9, text_size=8)
-    draw_arrow(ax, 0.50, 0.69, 0.50, 0.64, "Sai", C_NAVY)
+    draw_arrow(ax, 0.50, 0.69, 0.50, 0.64, "", C_NAVY)
 
     # Nhánh Tạm dừng = True -> Mở
     draw_box(ax, 0.75, 0.58, 0.22, 0.07, "Chế độ TẠM DỪNG",
@@ -443,7 +449,7 @@ def ve_hinh6():
     draw_arrow(ax, 0.70, 0.775, 0.78, 0.775, "Không", C_RED)
 
     draw_box(ax, 0.30, 0.62, 0.40, 0.07, "Xác thực mật khẩu PBKDF2",
-             ["So khớp mật khẩu với AuthHash (HKLM)"], bg_color=C_LIGHT_GRAY, border_color=C_GRAY)
+             ["Dịch vụ kiểm qua named pipe (mã băm trong khối Config)"], bg_color=C_LIGHT_GRAY, border_color=C_GRAY)
     draw_arrow(ax, 0.50, 0.74, 0.50, 0.69, "Có", C_NAVY)
 
     # Sai mật khẩu
@@ -452,8 +458,8 @@ def ve_hinh6():
     draw_arrow(ax, 0.70, 0.655, 0.78, 0.655, "Sai", C_RED)
 
     # Các bước tiến hành gỡ
-    draw_box(ax, 0.20, 0.48, 0.60, 0.09, "1. Bật cờ Uninstalling trong Registry",
-             ["Settings.SetUninstalling(true) -> Dịch vụ Worker phát hiện cờ và tự gọi Stop()"],
+    draw_box(ax, 0.20, 0.48, 0.60, 0.09, "1. Dịch vụ nhận lệnh gỡ (bản 1.3)",
+             ["Ngừng ghi cấu hình, trả quyền ghi khoá cho trình gỡ, tự gọi Stop()"],
              bg_color=C_VERY_LIGHT_BLUE, border_color=C_BLUE)
     draw_arrow(ax, 0.50, 0.62, 0.50, 0.57, "Đúng mật khẩu", C_GREEN)
 
@@ -602,8 +608,8 @@ def ve_hinh8():
               "• Yêu cầu bắt buộc 2 điều kiện:",
               "  1. Chạy với quyền Administrator (UAC)",
               "  2. Đúng mật khẩu quản trị (xác thực PBKDF2)",
-              "• Chương trình ghi cờ Uninstalling = 1 vào Registry",
-              "• Dịch vụ đọc thấy cờ và chủ động gọi Stop()",
+              "• Gửi lệnh qua named pipe UsbGuard.Control",
+              "• Dịch vụ tự kiểm mật khẩu rồi chủ động gọi Stop()",
               "-> Ranh giới kỹ thuật rõ ràng: Phần mềm Device Control",
               "   chính thống, không phải mã độc ẩn mình."],
              bg_color=C_LIGHT_GREEN, border_color=C_GREEN, title_color=C_GREEN)
@@ -643,16 +649,16 @@ def ve_hinh9():
              bg_color=C_VERY_LIGHT_BLUE, border_color=C_NAVY)
 
     # Phần 2: Phân quyền Registry DACL
-    draw_box(ax, 0.52, 0.46, 0.44, 0.44, "2. Bảo vệ khóa Registry cấu hình (Settings & Reg.cs)",
-             ["• Vị trí: HKLM\\SOFTWARE\\UsbGuard",
-              "• Khóa quyền kế thừa từ nút cha (SetAccessRuleProtection):",
-              "  Loại bỏ hoàn toàn quyền mặc định của nhóm Users",
-              "• Thiết lập DACL nghiêm ngặt (SystemAndAdminsOnly):",
+    draw_box(ax, 0.52, 0.46, 0.44, 0.44, "2. Bảo vệ cấu hình (ConfigStore & Acl.cs, bản 1.3)",
+             ["• Vị trí: HKLM\\SOFTWARE\\UsbGuard, giá trị Config",
+              "• Khối mã hoá DPAPI phạm vi SYSTEM: mật khẩu, whitelist,",
+              "  tạm dừng, đếm sai không nằm dạng chữ",
+              "• Chủ sở hữu SYSTEM, ngắt kế thừa quyền:",
               "  - LocalSystem SID: FullControl",
-              "  - BuiltinAdministrators SID: FullControl",
-              "• Kết quả: Người dùng thường không thể:",
-              "  - Xem hay sửa cấu hình Whitelist, PauseUntil",
-              "  - Đọc chuỗi AuthHash để đem bẻ khóa offline (cracking)"],
+              "  - BuiltinAdministrators SID: chỉ đọc",
+              "  - Users: không có quyền",
+              "• Admin chiếm quyền sở hữu rồi ghi đè:",
+              "  dịch vụ ghi lại bản gốc, lấy lại quyền sau ~2 giây"],
              bg_color=C_LIGHT_GREEN, border_color=C_GREEN, title_color=C_GREEN)
 
     # Phần 3: Nhập mật khẩu an toàn

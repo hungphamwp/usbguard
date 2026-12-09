@@ -1,159 +1,285 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="92f5ad56-114b-46e4-ad11-01967432b65e" name="runneradmin@runnervmbpeip 2026-11-25 12:03:10" runUser="runnervmbpeip\runneradmin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-11-25T12:03:10.8591963+00:00" queuing="2026-11-25T12:03:10.8591966+00:00" start="2026-11-25T12:03:07.0588560+00:00" finish="2026-11-25T12:03:12.6716710+00:00" />
-  <TestSettings name="default" id="cafbd24c-5ce9-4858-8133-0720e8ea6a94">
-    <Deployment runDeploymentRoot="runneradmin_runnervmbpeip_2026-11-25_12_03_10" />
+<TestRun id="76dcce03-c80e-4a90-8811-0f272ec0ac9b" name="runneradmin@runnervmadfh8 2026-12-09 08:17:19" runUser="runnervmadfh8\runneradmin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-09T08:17:19.5843290+00:00" queuing="2026-12-09T08:17:19.5843291+00:00" start="2026-12-09T08:17:18.6856820+00:00" finish="2026-12-09T08:17:21.7020408+00:00" />
+  <TestSettings name="default" id="93a35516-93c0-45ba-86bb-0b0cf62d1151">
+    <Deployment runDeploymentRoot="runneradmin_runnervmadfh8_2026-12-09_08_17_19" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="4c51d177-1e62-4682-8a50-52809b40cd6a" testId="8b016dc5-3ae2-5b70-e4d3-58dd9556267f" testName="UsbGuard.Tests.AuthTests.Verify_SaiDinhDang_KhongDuocNem" computerName="runnervmbpeip" duration="00:00:00.0001665" startTime="2026-11-25T12:03:11.0630155+00:00" endTime="2026-11-25T12:03:11.0630157+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4c51d177-1e62-4682-8a50-52809b40cd6a" />
-    <UnitTestResult executionId="91c705cb-6746-4000-9ddf-bf3517ba69d1" testId="0720bac9-95a0-c23a-14c1-f645f19ce02e" testName="UsbGuard.Tests.WhitelistTests.Matches_WhitelistRong_KhongKhopGi" computerName="runnervmbpeip" duration="00:00:00.0043321" startTime="2026-11-25T12:03:10.8032144+00:00" endTime="2026-11-25T12:03:10.8032145+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="91c705cb-6746-4000-9ddf-bf3517ba69d1" />
-    <UnitTestResult executionId="59bfae54-d14b-4d30-a373-d2f100df3bd0" testId="0076496d-a1b1-8bab-b235-1da584c9c00e" testName="UsbGuard.Tests.WhitelistTests.Matches_KhongPhanBietHoaThuong" computerName="runnervmbpeip" duration="00:00:00.0001692" startTime="2026-11-25T12:03:10.8057510+00:00" endTime="2026-11-25T12:03:10.8057510+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="59bfae54-d14b-4d30-a373-d2f100df3bd0" />
-    <UnitTestResult executionId="12348547-459a-4dd7-a7b3-d9808a981526" testId="5f199906-fe11-4cdc-9554-6bc6113f8981" testName="UsbGuard.Tests.AuthTests.Verify_MaBamCuaBan11_VanDung_VaCanBamLai" computerName="runnervmbpeip" duration="00:00:00.2567259" startTime="2026-11-25T12:03:11.0627633+00:00" endTime="2026-11-25T12:03:11.0627637+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="12348547-459a-4dd7-a7b3-d9808a981526" />
-    <UnitTestResult executionId="a92ecf56-793b-4eb7-8163-ae4d1b5a4dd6" testId="36d31ac1-fb29-6d66-69f4-e330e55bd51a" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 12, seconds: 3600)" computerName="runnervmbpeip" duration="00:00:00.0000070" startTime="2026-11-25T12:03:10.8428411+00:00" endTime="2026-11-25T12:03:10.8428412+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a92ecf56-793b-4eb7-8163-ae4d1b5a4dd6" />
-    <UnitTestResult executionId="88b455ad-e624-4780-a712-35a3cdec17d1" testId="07655140-cfcf-13a0-bfbf-78416073869a" testName="UsbGuard.Tests.WhitelistTests.Matches_MucWhitelistQuaNgan_BiBoQua" computerName="runnervmbpeip" duration="00:00:00.0001466" startTime="2026-11-25T12:03:10.8058535+00:00" endTime="2026-11-25T12:03:10.8058535+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="88b455ad-e624-4780-a712-35a3cdec17d1" />
-    <UnitTestResult executionId="c4ce7596-a29c-474f-aaeb-f5f93f12bd2b" testId="ffb0d95f-4039-88f9-c6a3-54bf8d4a5d89" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 11, seconds: 1920)" computerName="runnervmbpeip" duration="00:00:00.0052801" startTime="2026-11-25T12:03:10.8059197+00:00" endTime="2026-11-25T12:03:10.8059197+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c4ce7596-a29c-474f-aaeb-f5f93f12bd2b" />
-    <UnitTestResult executionId="cb547134-3ce7-4bd9-8adf-8b7e2566ed16" testId="f174a63b-954d-6753-6c80-ff6993022246" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 6, seconds: 60)" computerName="runnervmbpeip" duration="00:00:00.0000041" startTime="2026-11-25T12:03:10.8428023+00:00" endTime="2026-11-25T12:03:10.8428023+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cb547134-3ce7-4bd9-8adf-8b7e2566ed16" />
-    <UnitTestResult executionId="08d75463-c307-400d-93e3-760dcffefd16" testId="836450bc-afa2-429e-5a5f-1a0ef0644195" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 100, seconds: 3600)" computerName="runnervmbpeip" duration="00:00:00.0000050" startTime="2026-11-25T12:03:10.8428837+00:00" endTime="2026-11-25T12:03:10.8428838+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="08d75463-c307-400d-93e3-760dcffefd16" />
-    <UnitTestResult executionId="c073d6eb-95a5-4b69-995c-748b509e885a" testId="28777b9a-c167-75c9-2a01-d3adc91b0461" testName="UsbGuard.Tests.WhitelistTests.Matches_ThietBiCoIdNamTrongWhitelist_PhaiKhop" computerName="runnervmbpeip" duration="00:00:00.0005686" startTime="2026-11-25T12:03:10.8056848+00:00" endTime="2026-11-25T12:03:10.8056849+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c073d6eb-95a5-4b69-995c-748b509e885a" />
-    <UnitTestResult executionId="82a5dbb5-639c-411d-b337-a5e5869ae0e9" testId="98f22ef1-ddfb-9493-487d-7fa483cad709" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 5, seconds: 30)" computerName="runnervmbpeip" duration="00:00:00.0000104" startTime="2026-11-25T12:03:10.8424242+00:00" endTime="2026-11-25T12:03:10.8424243+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="82a5dbb5-639c-411d-b337-a5e5869ae0e9" />
-    <UnitTestResult executionId="c381d3de-0c7c-4f76-930d-760b4ddba3ed" testId="ba0cc08b-f4a8-ba8a-7aea-e6d28b2f7e3f" testName="UsbGuard.Tests.WhitelistTests.IsValidEntry_ChuoiQuaNgan_KhongHopLe" computerName="runnervmbpeip" duration="00:00:00.0003460" startTime="2026-11-25T12:03:10.8052621+00:00" endTime="2026-11-25T12:03:10.8052622+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c381d3de-0c7c-4f76-930d-760b4ddba3ed" />
-    <UnitTestResult executionId="3914cb88-fc83-48a6-9360-5f4104132d47" testId="d4e2a235-4ff5-e408-1963-aa3ff491153f" testName="UsbGuard.Tests.AuthTests.Hash_HaiLanGoiLienTiep_RaMuoiKhacNhau" computerName="runnervmbpeip" duration="00:00:00.7004391" startTime="2026-11-25T12:03:11.7636511+00:00" endTime="2026-11-25T12:03:11.7636516+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3914cb88-fc83-48a6-9360-5f4104132d47" />
-    <UnitTestResult executionId="53399318-931c-4c9f-9c00-ce3a56d6d9bc" testId="4ac61f90-90ea-fadf-7e72-c50cca7ca7d8" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 4, seconds: 0)" computerName="runnervmbpeip" duration="00:00:00.0000043" startTime="2026-11-25T12:03:10.8427119+00:00" endTime="2026-11-25T12:03:10.8427120+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="53399318-931c-4c9f-9c00-ce3a56d6d9bc" />
-    <UnitTestResult executionId="43ef67ae-f1da-4366-b999-55720b8ea7b2" testId="3c05ad4a-c348-106b-7268-c22f2fdeff0e" testName="UsbGuard.Tests.WhitelistTests.IsValidEntry_DuDaiToiThieu_HopLe" computerName="runnervmbpeip" duration="00:00:00.0001041" startTime="2026-11-25T12:03:10.8058031+00:00" endTime="2026-11-25T12:03:10.8058032+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="43ef67ae-f1da-4366-b999-55720b8ea7b2" />
-    <UnitTestResult executionId="7e6358e0-fda6-446b-a017-a120a8745d65" testId="1330c218-0f29-432b-cf40-a4a79ae09e9c" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 1, seconds: 0)" computerName="runnervmbpeip" duration="00:00:00.0000035" startTime="2026-11-25T12:03:10.8427573+00:00" endTime="2026-11-25T12:03:10.8427574+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7e6358e0-fda6-446b-a017-a120a8745d65" />
-    <UnitTestResult executionId="1550f2a2-ea07-4ab1-8823-7ea5aa5dcfaf" testId="6610bee9-f0ec-6e86-cebb-5959307ed87a" testName="UsbGuard.Tests.AuthTests.Verify_SaiMatKhau_PhaiSai" computerName="runnervmbpeip" duration="00:00:00.3203688" startTime="2026-11-25T12:03:12.6099396+00:00" endTime="2026-11-25T12:03:12.6099401+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1550f2a2-ea07-4ab1-8823-7ea5aa5dcfaf" />
-    <UnitTestResult executionId="eeb00392-d3f9-416e-8893-00780cdff85f" testId="3264f3b0-5e95-df1e-3a60-90b1fef14722" testName="UsbGuard.Tests.AuthTests.Verify_ThieuIteration_PhaiSai" computerName="runnervmbpeip" duration="00:00:00.0043484" startTime="2026-11-25T12:03:10.7999801+00:00" endTime="2026-11-25T12:03:10.8000156+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="eeb00392-d3f9-416e-8893-00780cdff85f" />
-    <UnitTestResult executionId="b8a5014e-3841-49a7-8060-7482c1a8e739" testId="e23e9c50-fc78-0dd8-7df3-afce37fdded4" testName="UsbGuard.Tests.AuthTests.Verify_ChuoiLuuRong_PhaiSai" computerName="runnervmbpeip" duration="00:00:00.0001431" startTime="2026-11-25T12:03:12.2892825+00:00" endTime="2026-11-25T12:03:12.2892825+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b8a5014e-3841-49a7-8060-7482c1a8e739" />
-    <UnitTestResult executionId="e49bc37d-639a-4238-b215-78da6934bab0" testId="39a72136-2d3e-eea9-d8a4-db006170e770" testName="UsbGuard.Tests.AuthTests.Hash_RoiVerify_DungMatKhau_PhaiDung" computerName="runnervmbpeip" duration="00:00:00.3709075" startTime="2026-11-25T12:03:12.1347686+00:00" endTime="2026-11-25T12:03:12.1347692+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e49bc37d-639a-4238-b215-78da6934bab0" />
-    <UnitTestResult executionId="e50ec11d-6138-4fd6-9ee9-4dcc576f4e12" testId="11464ccc-0aab-0b29-da4b-f99c29db90a6" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 7, seconds: 120)" computerName="runnervmbpeip" duration="00:00:00.0003521" startTime="2026-11-25T12:03:10.8059560+00:00" endTime="2026-11-25T12:03:10.8059560+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e50ec11d-6138-4fd6-9ee9-4dcc576f4e12" />
-    <UnitTestResult executionId="42a7a79e-a114-42c8-bec6-121be8bf074b" testId="0ea5b211-a5c0-a1d0-c4ac-3575f5138428" testName="UsbGuard.Tests.AuthTests.Hash_MoiDungSha256_600000Vong" computerName="runnervmbpeip" duration="00:00:00.1541410" startTime="2026-11-25T12:03:12.2890151+00:00" endTime="2026-11-25T12:03:12.2890156+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="42a7a79e-a114-42c8-bec6-121be8bf074b" />
+    <UnitTestResult executionId="e5a8ed08-cb22-4b6d-b0a0-ea6d05f99193" testId="30a0cf57-644a-bd23-b6dc-cd30aa634801" testName="UsbGuard.Tests.ConfigDataTests.Parse_ThieuMatKhau_NemLoi" computerName="runnervmadfh8" duration="00:00:00.2031881" startTime="2026-12-09T08:17:20.9125813+00:00" endTime="2026-12-09T08:17:20.9125819+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e5a8ed08-cb22-4b6d-b0a0-ea6d05f99193" />
+    <UnitTestResult executionId="f8364924-5426-48e4-adaa-72984767c516" testId="a36ea1a3-b556-0448-8585-29f3e734cab8" testName="UsbGuard.Tests.ConfigDataTests.IsPausedAt_SoVoiThoiDiem" computerName="runnervmadfh8" duration="00:00:00.0003814" startTime="2026-12-09T08:17:20.3259768+00:00" endTime="2026-12-09T08:17:20.3259769+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f8364924-5426-48e4-adaa-72984767c516" />
+    <UnitTestResult executionId="ffe37265-139f-4986-8f69-7eb4c33dae08" testId="ba0cc08b-f4a8-ba8a-7aea-e6d28b2f7e3f" testName="UsbGuard.Tests.WhitelistTests.IsValidEntry_ChuoiQuaNgan_KhongHopLe" computerName="runnervmadfh8" duration="00:00:00.0003240" startTime="2026-12-09T08:17:19.4997486+00:00" endTime="2026-12-09T08:17:19.4997487+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ffe37265-139f-4986-8f69-7eb4c33dae08" />
+    <UnitTestResult executionId="00b44b60-20b3-4b6c-98c9-17950b05a735" testId="28777b9a-c167-75c9-2a01-d3adc91b0461" testName="UsbGuard.Tests.WhitelistTests.Matches_ThietBiCoIdNamTrongWhitelist_PhaiKhop" computerName="runnervmadfh8" duration="00:00:00.0014685" startTime="2026-12-09T08:17:19.5004068+00:00" endTime="2026-12-09T08:17:19.5004069+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="00b44b60-20b3-4b6c-98c9-17950b05a735" />
+    <UnitTestResult executionId="ce7b2192-8ee8-40a3-bbe0-a4a6d5b91cbe" testId="1f9aa74e-2469-3ad2-0a93-aabdce421096" testName="UsbGuard.Tests.ConfigDataTests.ValidateEntry_KiemTraMucWhitelist(entry: &quot;   &quot;, hopLe: False)" computerName="runnervmadfh8" duration="00:00:00.0068601" startTime="2026-12-09T08:17:19.5485907+00:00" endTime="2026-12-09T08:17:19.5485908+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ce7b2192-8ee8-40a3-bbe0-a4a6d5b91cbe" />
+    <UnitTestResult executionId="7be4b798-d909-4fa2-a5f0-0bb916cf0e60" testId="3264f3b0-5e95-df1e-3a60-90b1fef14722" testName="UsbGuard.Tests.AuthTests.Verify_ThieuIteration_PhaiSai" computerName="runnervmadfh8" duration="00:00:00.0067479" startTime="2026-12-09T08:17:19.4979639+00:00" endTime="2026-12-09T08:17:19.4979640+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7be4b798-d909-4fa2-a5f0-0bb916cf0e60" />
+    <UnitTestResult executionId="869af1f9-6bb5-491a-b0a3-91ff8268fda9" testId="d4e2a235-4ff5-e408-1963-aa3ff491153f" testName="UsbGuard.Tests.AuthTests.Hash_HaiLanGoiLienTiep_RaMuoiKhacNhau" computerName="runnervmadfh8" duration="00:00:00.8567976" startTime="2026-12-09T08:17:20.8363024+00:00" endTime="2026-12-09T08:17:20.8363043+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="869af1f9-6bb5-491a-b0a3-91ff8268fda9" />
+    <UnitTestResult executionId="aa086954-e278-4b45-bd43-ac10681fe54f" testId="5414a054-2718-f086-29ca-40199198b4ba" testName="UsbGuard.Tests.ConfigDataTests.Clone_SuaBanSao_KhongAnhHuongBanGoc" computerName="runnervmadfh8" duration="00:00:00.1837707" startTime="2026-12-09T08:17:20.7091936+00:00" endTime="2026-12-09T08:17:20.7091942+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="aa086954-e278-4b45-bd43-ac10681fe54f" />
+    <UnitTestResult executionId="9de1b9ff-e12c-47e1-880b-7318c11532d3" testId="0720bac9-95a0-c23a-14c1-f645f19ce02e" testName="UsbGuard.Tests.WhitelistTests.Matches_WhitelistRong_KhongKhopGi" computerName="runnervmadfh8" duration="00:00:00.0067434" startTime="2026-12-09T08:17:19.4923665+00:00" endTime="2026-12-09T08:17:19.4924395+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9de1b9ff-e12c-47e1-880b-7318c11532d3" />
+    <UnitTestResult executionId="94d2b22c-6f32-4976-9f6e-88a16ecf391c" testId="b0ddcd4e-1b9e-d224-0406-d2c1b1359765" testName="UsbGuard.Tests.ConfigDataTests.ValidateEntry_KiemTraMucWhitelist(entry: &quot;VID_0951\nPID_1666&quot;, hopLe: False)" computerName="runnervmadfh8" duration="00:00:00.0000151" startTime="2026-12-09T08:17:19.5487856+00:00" endTime="2026-12-09T08:17:19.5487857+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="94d2b22c-6f32-4976-9f6e-88a16ecf391c" />
+    <UnitTestResult executionId="f725c948-3c03-441a-b296-867188bf2ac5" testId="3b3b0be3-085f-b4e7-b6fb-6edb8867c584" testName="UsbGuard.Tests.ConfigDataTests.Wire_KetNoiDutGiuaChung_NemLoi" computerName="runnervmadfh8" duration="00:00:00.0005003" startTime="2026-12-09T08:17:20.9143600+00:00" endTime="2026-12-09T08:17:20.9143602+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f725c948-3c03-441a-b296-867188bf2ac5" />
+    <UnitTestResult executionId="402b120d-446e-4cb8-8195-18ccb815801a" testId="1330c218-0f29-432b-cf40-a4a79ae09e9c" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 1, seconds: 0)" computerName="runnervmadfh8" duration="00:00:00.0000108" startTime="2026-12-09T08:17:19.5507921+00:00" endTime="2026-12-09T08:17:19.5507922+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="402b120d-446e-4cb8-8195-18ccb815801a" />
+    <UnitTestResult executionId="36a8aa10-1bf9-4c63-8325-c9ffbf2a11e3" testId="98f22ef1-ddfb-9493-487d-7fa483cad709" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 5, seconds: 30)" computerName="runnervmadfh8" duration="00:00:00.0000081" startTime="2026-12-09T08:17:19.5507035+00:00" endTime="2026-12-09T08:17:19.5507036+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="36a8aa10-1bf9-4c63-8325-c9ffbf2a11e3" />
+    <UnitTestResult executionId="1a9ea249-c635-4b97-96dc-7102b50c6e85" testId="dc430e9a-199f-8f38-ecff-08471ed86b21" testName="UsbGuard.Tests.ConfigDataTests.Serialize_RoiParse_GiuNguyenMoiTruong" computerName="runnervmadfh8" duration="00:00:00.5249943" startTime="2026-12-09T08:17:20.3214896+00:00" endTime="2026-12-09T08:17:20.3214901+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1a9ea249-c635-4b97-96dc-7102b50c6e85" />
+    <UnitTestResult executionId="68a8fedd-7c25-4f52-96f1-85ed7e23a561" testId="f174a63b-954d-6753-6c80-ff6993022246" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 6, seconds: 60)" computerName="runnervmadfh8" duration="00:00:00.0000037" startTime="2026-12-09T08:17:19.5508346+00:00" endTime="2026-12-09T08:17:19.5508347+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="68a8fedd-7c25-4f52-96f1-85ed7e23a561" />
+    <UnitTestResult executionId="80913764-d3d6-4079-b812-4a9b831a0d74" testId="e23e9c50-fc78-0dd8-7df3-afce37fdded4" testName="UsbGuard.Tests.AuthTests.Verify_ChuoiLuuRong_PhaiSai" computerName="runnervmadfh8" duration="00:00:00.0001644" startTime="2026-12-09T08:17:21.3034251+00:00" endTime="2026-12-09T08:17:21.3034252+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="80913764-d3d6-4079-b812-4a9b831a0d74" />
+    <UnitTestResult executionId="324b1c5f-0391-42d4-90ec-feabafd28b70" testId="ebccd1e0-d0b7-8b15-becb-ac815e12d481" testName="UsbGuard.Tests.ConfigDataTests.Whitelist500Muc_DaiToiDa_VanGuiDuoc" computerName="runnervmadfh8" duration="00:00:00.1901559" startTime="2026-12-09T08:17:20.5205742+00:00" endTime="2026-12-09T08:17:20.5205747+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="324b1c5f-0391-42d4-90ec-feabafd28b70" />
+    <UnitTestResult executionId="8639b612-4033-447f-95fe-49b0f709cc4f" testId="0ea5b211-a5c0-a1d0-c4ac-3575f5138428" testName="UsbGuard.Tests.AuthTests.Hash_MoiDungSha256_600000Vong" computerName="runnervmadfh8" duration="00:00:00.1353103" startTime="2026-12-09T08:17:21.3031852+00:00" endTime="2026-12-09T08:17:21.3031854+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8639b612-4033-447f-95fe-49b0f709cc4f" />
+    <UnitTestResult executionId="d32e40d7-b0aa-4712-8131-7ef4bec74204" testId="39a72136-2d3e-eea9-d8a4-db006170e770" testName="UsbGuard.Tests.AuthTests.Hash_RoiVerify_DungMatKhau_PhaiDung" computerName="runnervmadfh8" duration="00:00:00.3310172" startTime="2026-12-09T08:17:21.1676039+00:00" endTime="2026-12-09T08:17:21.1676045+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d32e40d7-b0aa-4712-8131-7ef4bec74204" />
+    <UnitTestResult executionId="e2d139e5-1a4b-4f04-a473-4564691109ff" testId="9d87b812-4a28-e29a-7d22-b6aedaeeef72" testName="UsbGuard.Tests.ConfigDataTests.Wire_GiaTriCoXuongDongVaDauBang_GiuNguyen" computerName="runnervmadfh8" duration="00:00:00.0022428" startTime="2026-12-09T08:17:20.5229312+00:00" endTime="2026-12-09T08:17:20.5229313+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e2d139e5-1a4b-4f04-a473-4564691109ff" />
+    <UnitTestResult executionId="2390f2a1-aef5-4ff9-8d7b-64b622f7d220" testId="3505b0c0-8b14-92a9-e931-d8a042bafb78" testName="UsbGuard.Tests.ConfigDataTests.Parse_DuLieuRac_NemLoi" computerName="runnervmadfh8" duration="00:00:00.0010111" startTime="2026-12-09T08:17:20.9137713+00:00" endTime="2026-12-09T08:17:20.9137714+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2390f2a1-aef5-4ff9-8d7b-64b622f7d220" />
+    <UnitTestResult executionId="00b67103-c2e7-4e06-9ab6-7afc1ad52a1b" testId="4e918793-2866-776b-43de-d6d235e84d47" testName="UsbGuard.Tests.ConfigDataTests.ValidateEntry_KiemTraMucWhitelist(entry: &quot;VID_0951&amp;PID_1666&quot;, hopLe: True)" computerName="runnervmadfh8" duration="00:00:00.0011228" startTime="2026-12-09T08:17:19.5486392+00:00" endTime="2026-12-09T08:17:19.5486393+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="00b67103-c2e7-4e06-9ab6-7afc1ad52a1b" />
+    <UnitTestResult executionId="393584ab-e7fc-4964-a342-aed5b1377f84" testId="6d593357-e9b5-f6e9-ea12-aacb9be0763a" testName="UsbGuard.Tests.ConfigDataTests.SplitList_BoDongTrong" computerName="runnervmadfh8" duration="00:00:00.0014266" startTime="2026-12-09T08:17:20.3230386+00:00" endTime="2026-12-09T08:17:20.3230387+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="393584ab-e7fc-4964-a342-aed5b1377f84" />
+    <UnitTestResult executionId="eafa9c55-e090-4e84-a1e9-8c23097fbc0c" testId="4ac61f90-90ea-fadf-7e72-c50cca7ca7d8" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 4, seconds: 0)" computerName="runnervmadfh8" duration="00:00:00.0000067" startTime="2026-12-09T08:17:19.5507519+00:00" endTime="2026-12-09T08:17:19.5507520+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="eafa9c55-e090-4e84-a1e9-8c23097fbc0c" />
+    <UnitTestResult executionId="652bb0a3-7d37-4694-9df8-fa13668a5d04" testId="6610bee9-f0ec-6e86-cebb-5959307ed87a" testName="UsbGuard.Tests.AuthTests.Verify_SaiMatKhau_PhaiSai" computerName="runnervmadfh8" duration="00:00:00.3431184" startTime="2026-12-09T08:17:21.6466782+00:00" endTime="2026-12-09T08:17:21.6466787+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="652bb0a3-7d37-4694-9df8-fa13668a5d04" />
+    <UnitTestResult executionId="bf39af81-c524-4594-928b-14fd80511de1" testId="0076496d-a1b1-8bab-b235-1da584c9c00e" testName="UsbGuard.Tests.WhitelistTests.Matches_KhongPhanBietHoaThuong" computerName="runnervmadfh8" duration="00:00:00.0001901" startTime="2026-12-09T08:17:19.5004716+00:00" endTime="2026-12-09T08:17:19.5004716+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bf39af81-c524-4594-928b-14fd80511de1" />
+    <UnitTestResult executionId="222e0d9f-4030-4f24-99e9-bbd739bb836a" testId="11464ccc-0aab-0b29-da4b-f99c29db90a6" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 7, seconds: 120)" computerName="runnervmadfh8" duration="00:00:00.0024017" startTime="2026-12-09T08:17:19.5488412+00:00" endTime="2026-12-09T08:17:19.5488413+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="222e0d9f-4030-4f24-99e9-bbd739bb836a" />
+    <UnitTestResult executionId="13be1f31-d4cd-41c9-aa91-d98d6ea8655a" testId="4c4c4260-d663-aa7c-d36a-5c1a0f0ca1c8" testName="UsbGuard.Tests.ConfigDataTests.Parse_SaiPhienBan_NemLoi" computerName="runnervmadfh8" duration="00:00:00.0015057" startTime="2026-12-09T08:17:20.3274855+00:00" endTime="2026-12-09T08:17:20.3274857+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="13be1f31-d4cd-41c9-aa91-d98d6ea8655a" />
+    <UnitTestResult executionId="51b7021e-bde1-463c-9d04-30ea157decf1" testId="5a6b6dce-599a-dd4b-7ec0-e037badfdb2d" testName="UsbGuard.Tests.ConfigDataTests.Wire_DoDaiGiaMao_BiTuChoi" computerName="runnervmadfh8" duration="00:00:00.0014947" startTime="2026-12-09T08:17:20.3246191+00:00" endTime="2026-12-09T08:17:20.3246193+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="51b7021e-bde1-463c-9d04-30ea157decf1" />
+    <UnitTestResult executionId="e89bcc52-1d49-4eed-b11c-42e2a6f5cd51" testId="36d31ac1-fb29-6d66-69f4-e330e55bd51a" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 12, seconds: 3600)" computerName="runnervmadfh8" duration="00:00:00.0000055" startTime="2026-12-09T08:17:19.5508695+00:00" endTime="2026-12-09T08:17:19.5508696+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e89bcc52-1d49-4eed-b11c-42e2a6f5cd51" />
+    <UnitTestResult executionId="6ba9ada9-1d72-4a78-80cd-6f62280cb6e4" testId="15fd4d75-2f1d-aa3f-46db-9d64eb53b7a3" testName="UsbGuard.Tests.ConfigDataTests.ValidateEntry_KiemTraMucWhitelist(entry: &quot;abc&quot;, hopLe: False)" computerName="runnervmadfh8" duration="00:00:00.0000129" startTime="2026-12-09T08:17:19.5487130+00:00" endTime="2026-12-09T08:17:19.5487130+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6ba9ada9-1d72-4a78-80cd-6f62280cb6e4" />
+    <UnitTestResult executionId="af5ef069-3ee9-40b2-98af-102816a5dd86" testId="a2139891-6dbf-fc61-bbe1-334f44d735d3" testName="UsbGuard.Tests.ConfigDataTests.DescribeHash_KhongLoMaBam" computerName="runnervmadfh8" duration="00:00:00.2954785" startTime="2026-12-09T08:17:19.7959753+00:00" endTime="2026-12-09T08:17:19.7959758+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="af5ef069-3ee9-40b2-98af-102816a5dd86" />
+    <UnitTestResult executionId="631c4f64-0ad3-4ea5-9224-8252cfb5f727" testId="8b016dc5-3ae2-5b70-e4d3-58dd9556267f" testName="UsbGuard.Tests.AuthTests.Verify_SaiDinhDang_KhongDuocNem" computerName="runnervmadfh8" duration="00:00:00.0002110" startTime="2026-12-09T08:17:19.9801371+00:00" endTime="2026-12-09T08:17:19.9801372+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="631c4f64-0ad3-4ea5-9224-8252cfb5f727" />
+    <UnitTestResult executionId="4e3faed1-93a6-4b92-9e97-745a2f9a8920" testId="8bb46373-21d0-aeb3-888c-fc81ea59bdd6" testName="UsbGuard.Tests.ConfigDataTests.Wire_GetLong_SoSaiHoacThieu_TraVe0" computerName="runnervmadfh8" duration="00:00:00.0002709" startTime="2026-12-09T08:17:20.3280418+00:00" endTime="2026-12-09T08:17:20.3280420+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4e3faed1-93a6-4b92-9e97-745a2f9a8920" />
+    <UnitTestResult executionId="7a8e46c3-e4cc-4c47-9aa7-8b60c6fb805a" testId="5f199906-fe11-4cdc-9554-6bc6113f8981" testName="UsbGuard.Tests.AuthTests.Verify_MaBamCuaBan11_VanDung_VaCanBamLai" computerName="runnervmadfh8" duration="00:00:00.4781192" startTime="2026-12-09T08:17:19.9790291+00:00" endTime="2026-12-09T08:17:19.9790296+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7a8e46c3-e4cc-4c47-9aa7-8b60c6fb805a" />
+    <UnitTestResult executionId="faae6028-a0c3-491c-8005-8662544ee17d" testId="8c8ccbca-cbc8-97af-deb9-ac310ce78495" testName="UsbGuard.Tests.ConfigDataTests.Wire_KhoaKhongHopLe_NemLoi" computerName="runnervmadfh8" duration="00:00:00.0007459" startTime="2026-12-09T08:17:20.3254701+00:00" endTime="2026-12-09T08:17:20.3254702+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="faae6028-a0c3-491c-8005-8662544ee17d" />
+    <UnitTestResult executionId="ee894841-ae07-43fd-b3af-c23f37e53202" testId="836450bc-afa2-429e-5a5f-1a0ef0644195" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 100, seconds: 3600)" computerName="runnervmadfh8" duration="00:00:00.0000037" startTime="2026-12-09T08:17:19.5509088+00:00" endTime="2026-12-09T08:17:19.5509088+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ee894841-ae07-43fd-b3af-c23f37e53202" />
+    <UnitTestResult executionId="95cbd5dc-80f3-4a2d-a403-9fbba50598c8" testId="eaf4b85c-cc5f-5787-88eb-85082072391b" testName="UsbGuard.Tests.ConfigDataTests.ValidateEntry_KiemTraMucWhitelist(entry: &quot;VID_0951\0PID&quot;, hopLe: False)" computerName="runnervmadfh8" duration="00:00:00.0000095" startTime="2026-12-09T08:17:19.5486783+00:00" endTime="2026-12-09T08:17:19.5486784+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="95cbd5dc-80f3-4a2d-a403-9fbba50598c8" />
+    <UnitTestResult executionId="87e5f3a6-378c-486b-b595-f2ab6c1d8798" testId="07655140-cfcf-13a0-bfbf-78416073869a" testName="UsbGuard.Tests.WhitelistTests.Matches_MucWhitelistQuaNgan_BiBoQua" computerName="runnervmadfh8" duration="00:00:00.0014342" startTime="2026-12-09T08:17:19.5483075+00:00" endTime="2026-12-09T08:17:19.5483076+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="87e5f3a6-378c-486b-b595-f2ab6c1d8798" />
+    <UnitTestResult executionId="2e88699f-9e73-445b-bc65-c5c6b213a348" testId="3c05ad4a-c348-106b-7268-c22f2fdeff0e" testName="UsbGuard.Tests.WhitelistTests.IsValidEntry_DuDaiToiThieu_HopLe" computerName="runnervmadfh8" duration="00:00:00.0001267" startTime="2026-12-09T08:17:19.5005323+00:00" endTime="2026-12-09T08:17:19.5005324+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2e88699f-9e73-445b-bc65-c5c6b213a348" />
+    <UnitTestResult executionId="907fa25b-1177-49a6-8ce8-babb18864058" testId="c57be961-3082-24c5-d0ee-d51a806df5b3" testName="UsbGuard.Tests.ConfigDataTests.ValidateEntry_QuaDai_BiTuChoi" computerName="runnervmadfh8" duration="00:00:00.0067053" startTime="2026-12-09T08:17:19.4972489+00:00" endTime="2026-12-09T08:17:19.4972490+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="907fa25b-1177-49a6-8ce8-babb18864058" />
+    <UnitTestResult executionId="5282b879-66bc-4162-beb2-695fbd0409a7" testId="293e0fa8-bbe5-3f5a-8616-08b9f13fd958" testName="UsbGuard.Tests.ConfigDataTests.Wire_ThongDiep_GuiNhanQuaLuong" computerName="runnervmadfh8" duration="00:00:00.0022399" startTime="2026-12-09T08:17:20.5252626+00:00" endTime="2026-12-09T08:17:20.5252627+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5282b879-66bc-4162-beb2-695fbd0409a7" />
+    <UnitTestResult executionId="61405e4e-b7f7-434d-a030-7f939e6d4771" testId="ffb0d95f-4039-88f9-c6a3-54bf8d4a5d89" testName="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 11, seconds: 1920)" computerName="runnervmadfh8" duration="00:00:00.0056992" startTime="2026-12-09T08:17:19.5485160+00:00" endTime="2026-12-09T08:17:19.5485160+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="61405e4e-b7f7-434d-a030-7f939e6d4771" />
   </Results>
   <TestDefinitions>
-    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 4, seconds: 0)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="4ac61f90-90ea-fadf-7e72-c50cca7ca7d8">
-      <Execution id="53399318-931c-4c9f-9c00-ce3a56d6d9bc" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 5, seconds: 30)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="98f22ef1-ddfb-9493-487d-7fa483cad709">
-      <Execution id="82a5dbb5-639c-411d-b337-a5e5869ae0e9" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 6, seconds: 60)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="f174a63b-954d-6753-6c80-ff6993022246">
-      <Execution id="cb547134-3ce7-4bd9-8adf-8b7e2566ed16" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.Verify_MaBamCuaBan11_VanDung_VaCanBamLai" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="5f199906-fe11-4cdc-9554-6bc6113f8981">
-      <Execution id="12348547-459a-4dd7-a7b3-d9808a981526" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Verify_MaBamCuaBan11_VanDung_VaCanBamLai" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 11, seconds: 1920)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="ffb0d95f-4039-88f9-c6a3-54bf8d4a5d89">
-      <Execution id="c4ce7596-a29c-474f-aaeb-f5f93f12bd2b" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.Hash_HaiLanGoiLienTiep_RaMuoiKhacNhau" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="d4e2a235-4ff5-e408-1963-aa3ff491153f">
-      <Execution id="3914cb88-fc83-48a6-9360-5f4104132d47" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Hash_HaiLanGoiLienTiep_RaMuoiKhacNhau" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.WhitelistTests.Matches_KhongPhanBietHoaThuong" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="0076496d-a1b1-8bab-b235-1da584c9c00e">
-      <Execution id="59bfae54-d14b-4d30-a373-d2f100df3bd0" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.WhitelistTests" name="Matches_KhongPhanBietHoaThuong" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.Verify_ThieuIteration_PhaiSai" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="3264f3b0-5e95-df1e-3a60-90b1fef14722">
-      <Execution id="eeb00392-d3f9-416e-8893-00780cdff85f" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Verify_ThieuIteration_PhaiSai" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 100, seconds: 3600)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="836450bc-afa2-429e-5a5f-1a0ef0644195">
-      <Execution id="08d75463-c307-400d-93e3-760dcffefd16" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
-    </UnitTest>
     <UnitTest name="UsbGuard.Tests.WhitelistTests.IsValidEntry_ChuoiQuaNgan_KhongHopLe" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="ba0cc08b-f4a8-ba8a-7aea-e6d28b2f7e3f">
-      <Execution id="c381d3de-0c7c-4f76-930d-760b4ddba3ed" />
+      <Execution id="ffe37265-139f-4986-8f69-7eb4c33dae08" />
       <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.WhitelistTests" name="IsValidEntry_ChuoiQuaNgan_KhongHopLe" />
     </UnitTest>
-    <UnitTest name="UsbGuard.Tests.WhitelistTests.Matches_WhitelistRong_KhongKhopGi" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="0720bac9-95a0-c23a-14c1-f645f19ce02e">
-      <Execution id="91c705cb-6746-4000-9ddf-bf3517ba69d1" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.WhitelistTests" name="Matches_WhitelistRong_KhongKhopGi" />
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.ValidateEntry_KiemTraMucWhitelist(entry: &quot;   &quot;, hopLe: False)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="1f9aa74e-2469-3ad2-0a93-aabdce421096">
+      <Execution id="ce7b2192-8ee8-40a3-bbe0-a4a6d5b91cbe" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="ValidateEntry_KiemTraMucWhitelist" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Wire_DoDaiGiaMao_BiTuChoi" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="5a6b6dce-599a-dd4b-7ec0-e037badfdb2d">
+      <Execution id="51b7021e-bde1-463c-9d04-30ea157decf1" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Wire_DoDaiGiaMao_BiTuChoi" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 4, seconds: 0)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="4ac61f90-90ea-fadf-7e72-c50cca7ca7d8">
+      <Execution id="eafa9c55-e090-4e84-a1e9-8c23097fbc0c" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
     </UnitTest>
     <UnitTest name="UsbGuard.Tests.AuthTests.Hash_MoiDungSha256_600000Vong" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="0ea5b211-a5c0-a1d0-c4ac-3575f5138428">
-      <Execution id="42a7a79e-a114-42c8-bec6-121be8bf074b" />
+      <Execution id="8639b612-4033-447f-95fe-49b0f709cc4f" />
       <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Hash_MoiDungSha256_600000Vong" />
     </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.Hash_RoiVerify_DungMatKhau_PhaiDung" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="39a72136-2d3e-eea9-d8a4-db006170e770">
-      <Execution id="e49bc37d-639a-4238-b215-78da6934bab0" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Hash_RoiVerify_DungMatKhau_PhaiDung" />
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.ValidateEntry_KiemTraMucWhitelist(entry: &quot;abc&quot;, hopLe: False)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="15fd4d75-2f1d-aa3f-46db-9d64eb53b7a3">
+      <Execution id="6ba9ada9-1d72-4a78-80cd-6f62280cb6e4" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="ValidateEntry_KiemTraMucWhitelist" />
     </UnitTest>
-    <UnitTest name="UsbGuard.Tests.WhitelistTests.Matches_ThietBiCoIdNamTrongWhitelist_PhaiKhop" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="28777b9a-c167-75c9-2a01-d3adc91b0461">
-      <Execution id="c073d6eb-95a5-4b69-995c-748b509e885a" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.WhitelistTests" name="Matches_ThietBiCoIdNamTrongWhitelist_PhaiKhop" />
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Parse_ThieuMatKhau_NemLoi" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="30a0cf57-644a-bd23-b6dc-cd30aa634801">
+      <Execution id="e5a8ed08-cb22-4b6d-b0a0-ea6d05f99193" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Parse_ThieuMatKhau_NemLoi" />
     </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.Verify_ChuoiLuuRong_PhaiSai" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="e23e9c50-fc78-0dd8-7df3-afce37fdded4">
-      <Execution id="b8a5014e-3841-49a7-8060-7482c1a8e739" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Verify_ChuoiLuuRong_PhaiSai" />
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.ValidateEntry_KiemTraMucWhitelist(entry: &quot;VID_0951&amp;PID_1666&quot;, hopLe: True)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="4e918793-2866-776b-43de-d6d235e84d47">
+      <Execution id="00b67103-c2e7-4e06-9ab6-7afc1ad52a1b" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="ValidateEntry_KiemTraMucWhitelist" />
     </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.Verify_SaiMatKhau_PhaiSai" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="6610bee9-f0ec-6e86-cebb-5959307ed87a">
-      <Execution id="1550f2a2-ea07-4ab1-8823-7ea5aa5dcfaf" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Verify_SaiMatKhau_PhaiSai" />
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Wire_KhoaKhongHopLe_NemLoi" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="8c8ccbca-cbc8-97af-deb9-ac310ce78495">
+      <Execution id="faae6028-a0c3-491c-8005-8662544ee17d" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Wire_KhoaKhongHopLe_NemLoi" />
     </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.Verify_SaiDinhDang_KhongDuocNem" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="8b016dc5-3ae2-5b70-e4d3-58dd9556267f">
-      <Execution id="4c51d177-1e62-4682-8a50-52809b40cd6a" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Verify_SaiDinhDang_KhongDuocNem" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 7, seconds: 120)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="11464ccc-0aab-0b29-da4b-f99c29db90a6">
-      <Execution id="e50ec11d-6138-4fd6-9ee9-4dcc576f4e12" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.WhitelistTests.IsValidEntry_DuDaiToiThieu_HopLe" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="3c05ad4a-c348-106b-7268-c22f2fdeff0e">
-      <Execution id="43ef67ae-f1da-4366-b999-55720b8ea7b2" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.WhitelistTests" name="IsValidEntry_DuDaiToiThieu_HopLe" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 12, seconds: 3600)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="36d31ac1-fb29-6d66-69f4-e330e55bd51a">
-      <Execution id="a92ecf56-793b-4eb7-8163-ae4d1b5a4dd6" />
-      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
-    </UnitTest>
-    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 1, seconds: 0)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="1330c218-0f29-432b-cf40-a4a79ae09e9c">
-      <Execution id="7e6358e0-fda6-446b-a017-a120a8745d65" />
+    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 5, seconds: 30)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="98f22ef1-ddfb-9493-487d-7fa483cad709">
+      <Execution id="36a8aa10-1bf9-4c63-8325-c9ffbf2a11e3" />
       <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
     </UnitTest>
     <UnitTest name="UsbGuard.Tests.WhitelistTests.Matches_MucWhitelistQuaNgan_BiBoQua" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="07655140-cfcf-13a0-bfbf-78416073869a">
-      <Execution id="88b455ad-e624-4780-a712-35a3cdec17d1" />
+      <Execution id="87e5f3a6-378c-486b-b595-f2ab6c1d8798" />
       <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.WhitelistTests" name="Matches_MucWhitelistQuaNgan_BiBoQua" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.SplitList_BoDongTrong" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="6d593357-e9b5-f6e9-ea12-aacb9be0763a">
+      <Execution id="393584ab-e7fc-4964-a342-aed5b1377f84" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="SplitList_BoDongTrong" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 1, seconds: 0)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="1330c218-0f29-432b-cf40-a4a79ae09e9c">
+      <Execution id="402b120d-446e-4cb8-8195-18ccb815801a" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.ValidateEntry_KiemTraMucWhitelist(entry: &quot;VID_0951\nPID_1666&quot;, hopLe: False)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="b0ddcd4e-1b9e-d224-0406-d2c1b1359765">
+      <Execution id="94d2b22c-6f32-4976-9f6e-88a16ecf391c" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="ValidateEntry_KiemTraMucWhitelist" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.Hash_HaiLanGoiLienTiep_RaMuoiKhacNhau" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="d4e2a235-4ff5-e408-1963-aa3ff491153f">
+      <Execution id="869af1f9-6bb5-491a-b0a3-91ff8268fda9" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Hash_HaiLanGoiLienTiep_RaMuoiKhacNhau" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Clone_SuaBanSao_KhongAnhHuongBanGoc" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="5414a054-2718-f086-29ca-40199198b4ba">
+      <Execution id="aa086954-e278-4b45-bd43-ac10681fe54f" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Clone_SuaBanSao_KhongAnhHuongBanGoc" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Wire_ThongDiep_GuiNhanQuaLuong" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="293e0fa8-bbe5-3f5a-8616-08b9f13fd958">
+      <Execution id="5282b879-66bc-4162-beb2-695fbd0409a7" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Wire_ThongDiep_GuiNhanQuaLuong" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.Verify_SaiDinhDang_KhongDuocNem" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="8b016dc5-3ae2-5b70-e4d3-58dd9556267f">
+      <Execution id="631c4f64-0ad3-4ea5-9224-8252cfb5f727" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Verify_SaiDinhDang_KhongDuocNem" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Whitelist500Muc_DaiToiDa_VanGuiDuoc" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="ebccd1e0-d0b7-8b15-becb-ac815e12d481">
+      <Execution id="324b1c5f-0391-42d4-90ec-feabafd28b70" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Whitelist500Muc_DaiToiDa_VanGuiDuoc" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.WhitelistTests.Matches_KhongPhanBietHoaThuong" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="0076496d-a1b1-8bab-b235-1da584c9c00e">
+      <Execution id="bf39af81-c524-4594-928b-14fd80511de1" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.WhitelistTests" name="Matches_KhongPhanBietHoaThuong" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 11, seconds: 1920)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="ffb0d95f-4039-88f9-c6a3-54bf8d4a5d89">
+      <Execution id="61405e4e-b7f7-434d-a030-7f939e6d4771" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.WhitelistTests.Matches_WhitelistRong_KhongKhopGi" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="0720bac9-95a0-c23a-14c1-f645f19ce02e">
+      <Execution id="9de1b9ff-e12c-47e1-880b-7318c11532d3" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.WhitelistTests" name="Matches_WhitelistRong_KhongKhopGi" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Parse_SaiPhienBan_NemLoi" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="4c4c4260-d663-aa7c-d36a-5c1a0f0ca1c8">
+      <Execution id="13be1f31-d4cd-41c9-aa91-d98d6ea8655a" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Parse_SaiPhienBan_NemLoi" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 12, seconds: 3600)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="36d31ac1-fb29-6d66-69f4-e330e55bd51a">
+      <Execution id="e89bcc52-1d49-4eed-b11c-42e2a6f5cd51" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.DescribeHash_KhongLoMaBam" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="a2139891-6dbf-fc61-bbe1-334f44d735d3">
+      <Execution id="af5ef069-3ee9-40b2-98af-102816a5dd86" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="DescribeHash_KhongLoMaBam" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 100, seconds: 3600)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="836450bc-afa2-429e-5a5f-1a0ef0644195">
+      <Execution id="ee894841-ae07-43fd-b3af-c23f37e53202" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.IsPausedAt_SoVoiThoiDiem" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="a36ea1a3-b556-0448-8585-29f3e734cab8">
+      <Execution id="f8364924-5426-48e4-adaa-72984767c516" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="IsPausedAt_SoVoiThoiDiem" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.Hash_RoiVerify_DungMatKhau_PhaiDung" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="39a72136-2d3e-eea9-d8a4-db006170e770">
+      <Execution id="d32e40d7-b0aa-4712-8131-7ef4bec74204" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Hash_RoiVerify_DungMatKhau_PhaiDung" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Parse_DuLieuRac_NemLoi" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="3505b0c0-8b14-92a9-e931-d8a042bafb78">
+      <Execution id="2390f2a1-aef5-4ff9-8d7b-64b622f7d220" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Parse_DuLieuRac_NemLoi" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Wire_GetLong_SoSaiHoacThieu_TraVe0" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="8bb46373-21d0-aeb3-888c-fc81ea59bdd6">
+      <Execution id="4e3faed1-93a6-4b92-9e97-745a2f9a8920" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Wire_GetLong_SoSaiHoacThieu_TraVe0" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.WhitelistTests.IsValidEntry_DuDaiToiThieu_HopLe" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="3c05ad4a-c348-106b-7268-c22f2fdeff0e">
+      <Execution id="2e88699f-9e73-445b-bc65-c5c6b213a348" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.WhitelistTests" name="IsValidEntry_DuDaiToiThieu_HopLe" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.Verify_ChuoiLuuRong_PhaiSai" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="e23e9c50-fc78-0dd8-7df3-afce37fdded4">
+      <Execution id="80913764-d3d6-4079-b812-4a9b831a0d74" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Verify_ChuoiLuuRong_PhaiSai" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 7, seconds: 120)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="11464ccc-0aab-0b29-da4b-f99c29db90a6">
+      <Execution id="222e0d9f-4030-4f24-99e9-bbd739bb836a" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.WhitelistTests.Matches_ThietBiCoIdNamTrongWhitelist_PhaiKhop" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="28777b9a-c167-75c9-2a01-d3adc91b0461">
+      <Execution id="00b44b60-20b3-4b6c-98c9-17950b05a735" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.WhitelistTests" name="Matches_ThietBiCoIdNamTrongWhitelist_PhaiKhop" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.Verify_SaiMatKhau_PhaiSai" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="6610bee9-f0ec-6e86-cebb-5959307ed87a">
+      <Execution id="652bb0a3-7d37-4694-9df8-fa13668a5d04" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Verify_SaiMatKhau_PhaiSai" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Serialize_RoiParse_GiuNguyenMoiTruong" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="dc430e9a-199f-8f38-ecff-08471ed86b21">
+      <Execution id="1a9ea249-c635-4b97-96dc-7102b50c6e85" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Serialize_RoiParse_GiuNguyenMoiTruong" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.LockSeconds_TangGapDoi_ToiDa1Gio(fails: 6, seconds: 60)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="f174a63b-954d-6753-6c80-ff6993022246">
+      <Execution id="68a8fedd-7c25-4f52-96f1-85ed7e23a561" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="LockSeconds_TangGapDoi_ToiDa1Gio" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Wire_GiaTriCoXuongDongVaDauBang_GiuNguyen" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="9d87b812-4a28-e29a-7d22-b6aedaeeef72">
+      <Execution id="e2d139e5-1a4b-4f04-a473-4564691109ff" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Wire_GiaTriCoXuongDongVaDauBang_GiuNguyen" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.ValidateEntry_KiemTraMucWhitelist(entry: &quot;VID_0951\0PID&quot;, hopLe: False)" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="eaf4b85c-cc5f-5787-88eb-85082072391b">
+      <Execution id="95cbd5dc-80f3-4a2d-a403-9fbba50598c8" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="ValidateEntry_KiemTraMucWhitelist" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.ValidateEntry_QuaDai_BiTuChoi" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="c57be961-3082-24c5-d0ee-d51a806df5b3">
+      <Execution id="907fa25b-1177-49a6-8ce8-babb18864058" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="ValidateEntry_QuaDai_BiTuChoi" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.ConfigDataTests.Wire_KetNoiDutGiuaChung_NemLoi" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="3b3b0be3-085f-b4e7-b6fb-6edb8867c584">
+      <Execution id="f725c948-3c03-441a-b296-867188bf2ac5" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.ConfigDataTests" name="Wire_KetNoiDutGiuaChung_NemLoi" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.Verify_MaBamCuaBan11_VanDung_VaCanBamLai" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="5f199906-fe11-4cdc-9554-6bc6113f8981">
+      <Execution id="7a8e46c3-e4cc-4c47-9aa7-8b60c6fb805a" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Verify_MaBamCuaBan11_VanDung_VaCanBamLai" />
+    </UnitTest>
+    <UnitTest name="UsbGuard.Tests.AuthTests.Verify_ThieuIteration_PhaiSai" storage="d:\a\usbguard\usbguard\tests\bin\debug\net10.0\usbguard.tests.dll" id="3264f3b0-5e95-df1e-3a60-90b1fef14722">
+      <Execution id="7be4b798-d909-4fa2-a5f0-0bb916cf0e60" />
+      <TestMethod codeBase="D:\a\usbguard\usbguard\tests\bin\Debug\net10.0\UsbGuard.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="UsbGuard.Tests.AuthTests" name="Verify_ThieuIteration_PhaiSai" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="8b016dc5-3ae2-5b70-e4d3-58dd9556267f" executionId="4c51d177-1e62-4682-8a50-52809b40cd6a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="0720bac9-95a0-c23a-14c1-f645f19ce02e" executionId="91c705cb-6746-4000-9ddf-bf3517ba69d1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="0076496d-a1b1-8bab-b235-1da584c9c00e" executionId="59bfae54-d14b-4d30-a373-d2f100df3bd0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="5f199906-fe11-4cdc-9554-6bc6113f8981" executionId="12348547-459a-4dd7-a7b3-d9808a981526" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="36d31ac1-fb29-6d66-69f4-e330e55bd51a" executionId="a92ecf56-793b-4eb7-8163-ae4d1b5a4dd6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="07655140-cfcf-13a0-bfbf-78416073869a" executionId="88b455ad-e624-4780-a712-35a3cdec17d1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="ffb0d95f-4039-88f9-c6a3-54bf8d4a5d89" executionId="c4ce7596-a29c-474f-aaeb-f5f93f12bd2b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="f174a63b-954d-6753-6c80-ff6993022246" executionId="cb547134-3ce7-4bd9-8adf-8b7e2566ed16" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="836450bc-afa2-429e-5a5f-1a0ef0644195" executionId="08d75463-c307-400d-93e3-760dcffefd16" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="28777b9a-c167-75c9-2a01-d3adc91b0461" executionId="c073d6eb-95a5-4b69-995c-748b509e885a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="98f22ef1-ddfb-9493-487d-7fa483cad709" executionId="82a5dbb5-639c-411d-b337-a5e5869ae0e9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="ba0cc08b-f4a8-ba8a-7aea-e6d28b2f7e3f" executionId="c381d3de-0c7c-4f76-930d-760b4ddba3ed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="d4e2a235-4ff5-e408-1963-aa3ff491153f" executionId="3914cb88-fc83-48a6-9360-5f4104132d47" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="4ac61f90-90ea-fadf-7e72-c50cca7ca7d8" executionId="53399318-931c-4c9f-9c00-ce3a56d6d9bc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="3c05ad4a-c348-106b-7268-c22f2fdeff0e" executionId="43ef67ae-f1da-4366-b999-55720b8ea7b2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="1330c218-0f29-432b-cf40-a4a79ae09e9c" executionId="7e6358e0-fda6-446b-a017-a120a8745d65" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="6610bee9-f0ec-6e86-cebb-5959307ed87a" executionId="1550f2a2-ea07-4ab1-8823-7ea5aa5dcfaf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="3264f3b0-5e95-df1e-3a60-90b1fef14722" executionId="eeb00392-d3f9-416e-8893-00780cdff85f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="e23e9c50-fc78-0dd8-7df3-afce37fdded4" executionId="b8a5014e-3841-49a7-8060-7482c1a8e739" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="39a72136-2d3e-eea9-d8a4-db006170e770" executionId="e49bc37d-639a-4238-b215-78da6934bab0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="11464ccc-0aab-0b29-da4b-f99c29db90a6" executionId="e50ec11d-6138-4fd6-9ee9-4dcc576f4e12" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="0ea5b211-a5c0-a1d0-c4ac-3575f5138428" executionId="42a7a79e-a114-42c8-bec6-121be8bf074b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="30a0cf57-644a-bd23-b6dc-cd30aa634801" executionId="e5a8ed08-cb22-4b6d-b0a0-ea6d05f99193" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a36ea1a3-b556-0448-8585-29f3e734cab8" executionId="f8364924-5426-48e4-adaa-72984767c516" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ba0cc08b-f4a8-ba8a-7aea-e6d28b2f7e3f" executionId="ffe37265-139f-4986-8f69-7eb4c33dae08" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="28777b9a-c167-75c9-2a01-d3adc91b0461" executionId="00b44b60-20b3-4b6c-98c9-17950b05a735" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1f9aa74e-2469-3ad2-0a93-aabdce421096" executionId="ce7b2192-8ee8-40a3-bbe0-a4a6d5b91cbe" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3264f3b0-5e95-df1e-3a60-90b1fef14722" executionId="7be4b798-d909-4fa2-a5f0-0bb916cf0e60" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d4e2a235-4ff5-e408-1963-aa3ff491153f" executionId="869af1f9-6bb5-491a-b0a3-91ff8268fda9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5414a054-2718-f086-29ca-40199198b4ba" executionId="aa086954-e278-4b45-bd43-ac10681fe54f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0720bac9-95a0-c23a-14c1-f645f19ce02e" executionId="9de1b9ff-e12c-47e1-880b-7318c11532d3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b0ddcd4e-1b9e-d224-0406-d2c1b1359765" executionId="94d2b22c-6f32-4976-9f6e-88a16ecf391c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3b3b0be3-085f-b4e7-b6fb-6edb8867c584" executionId="f725c948-3c03-441a-b296-867188bf2ac5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1330c218-0f29-432b-cf40-a4a79ae09e9c" executionId="402b120d-446e-4cb8-8195-18ccb815801a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="98f22ef1-ddfb-9493-487d-7fa483cad709" executionId="36a8aa10-1bf9-4c63-8325-c9ffbf2a11e3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dc430e9a-199f-8f38-ecff-08471ed86b21" executionId="1a9ea249-c635-4b97-96dc-7102b50c6e85" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f174a63b-954d-6753-6c80-ff6993022246" executionId="68a8fedd-7c25-4f52-96f1-85ed7e23a561" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e23e9c50-fc78-0dd8-7df3-afce37fdded4" executionId="80913764-d3d6-4079-b812-4a9b831a0d74" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ebccd1e0-d0b7-8b15-becb-ac815e12d481" executionId="324b1c5f-0391-42d4-90ec-feabafd28b70" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0ea5b211-a5c0-a1d0-c4ac-3575f5138428" executionId="8639b612-4033-447f-95fe-49b0f709cc4f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="39a72136-2d3e-eea9-d8a4-db006170e770" executionId="d32e40d7-b0aa-4712-8131-7ef4bec74204" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9d87b812-4a28-e29a-7d22-b6aedaeeef72" executionId="e2d139e5-1a4b-4f04-a473-4564691109ff" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3505b0c0-8b14-92a9-e931-d8a042bafb78" executionId="2390f2a1-aef5-4ff9-8d7b-64b622f7d220" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4e918793-2866-776b-43de-d6d235e84d47" executionId="00b67103-c2e7-4e06-9ab6-7afc1ad52a1b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6d593357-e9b5-f6e9-ea12-aacb9be0763a" executionId="393584ab-e7fc-4964-a342-aed5b1377f84" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4ac61f90-90ea-fadf-7e72-c50cca7ca7d8" executionId="eafa9c55-e090-4e84-a1e9-8c23097fbc0c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6610bee9-f0ec-6e86-cebb-5959307ed87a" executionId="652bb0a3-7d37-4694-9df8-fa13668a5d04" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0076496d-a1b1-8bab-b235-1da584c9c00e" executionId="bf39af81-c524-4594-928b-14fd80511de1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="11464ccc-0aab-0b29-da4b-f99c29db90a6" executionId="222e0d9f-4030-4f24-99e9-bbd739bb836a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4c4c4260-d663-aa7c-d36a-5c1a0f0ca1c8" executionId="13be1f31-d4cd-41c9-aa91-d98d6ea8655a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5a6b6dce-599a-dd4b-7ec0-e037badfdb2d" executionId="51b7021e-bde1-463c-9d04-30ea157decf1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="36d31ac1-fb29-6d66-69f4-e330e55bd51a" executionId="e89bcc52-1d49-4eed-b11c-42e2a6f5cd51" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="15fd4d75-2f1d-aa3f-46db-9d64eb53b7a3" executionId="6ba9ada9-1d72-4a78-80cd-6f62280cb6e4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a2139891-6dbf-fc61-bbe1-334f44d735d3" executionId="af5ef069-3ee9-40b2-98af-102816a5dd86" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8b016dc5-3ae2-5b70-e4d3-58dd9556267f" executionId="631c4f64-0ad3-4ea5-9224-8252cfb5f727" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8bb46373-21d0-aeb3-888c-fc81ea59bdd6" executionId="4e3faed1-93a6-4b92-9e97-745a2f9a8920" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5f199906-fe11-4cdc-9554-6bc6113f8981" executionId="7a8e46c3-e4cc-4c47-9aa7-8b60c6fb805a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8c8ccbca-cbc8-97af-deb9-ac310ce78495" executionId="faae6028-a0c3-491c-8005-8662544ee17d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="836450bc-afa2-429e-5a5f-1a0ef0644195" executionId="ee894841-ae07-43fd-b3af-c23f37e53202" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="eaf4b85c-cc5f-5787-88eb-85082072391b" executionId="95cbd5dc-80f3-4a2d-a403-9fbba50598c8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="07655140-cfcf-13a0-bfbf-78416073869a" executionId="87e5f3a6-378c-486b-b595-f2ab6c1d8798" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3c05ad4a-c348-106b-7268-c22f2fdeff0e" executionId="2e88699f-9e73-445b-bc65-c5c6b213a348" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c57be961-3082-24c5-d0ee-d51a806df5b3" executionId="907fa25b-1177-49a6-8ce8-babb18864058" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="293e0fa8-bbe5-3f5a-8616-08b9f13fd958" executionId="5282b879-66bc-4162-beb2-695fbd0409a7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ffb0d95f-4039-88f9-c6a3-54bf8d4a5d89" executionId="61405e4e-b7f7-434d-a030-7f939e6d4771" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
     <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
   </TestLists>
   <ResultSummary outcome="Completed">
-    <Counters total="22" executed="22" passed="22" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Counters total="43" executed="43" passed="43" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <Output>
-      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.15)&#xD;
-[xUnit.net 00:00:00.25]   Discovering: UsbGuard.Tests&#xD;
-[xUnit.net 00:00:00.45]   Discovered:  UsbGuard.Tests&#xD;
-[xUnit.net 00:00:00.46]   Starting:    UsbGuard.Tests&#xD;
-[xUnit.net 00:00:02.33]   Finished:    UsbGuard.Tests&#xD;
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.16)&#xD;
+[xUnit.net 00:00:00.10]   Discovering: UsbGuard.Tests&#xD;
+[xUnit.net 00:00:00.19]   Discovered:  UsbGuard.Tests&#xD;
+[xUnit.net 00:00:00.19]   Starting:    UsbGuard.Tests&#xD;
+[xUnit.net 00:00:02.44]   Finished:    UsbGuard.Tests&#xD;
 </StdOut>
     </Output>
   </ResultSummary>

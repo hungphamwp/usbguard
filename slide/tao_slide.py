@@ -80,7 +80,7 @@ class SlideBuilder:
         line.line.fill.background()
 
         # Chân trang (Footer)
-        self.tx(sl, 0.8, 7.05, 10.0, 0.3, "Báo cáo Seminar Chuyên đề · Đề tài: UsbGuard 1.2 — Ngăn chặn cắm USB Flash Disk trên Windows",
+        self.tx(sl, 0.8, 7.05, 10.0, 0.3, "Báo cáo Seminar Chuyên đề · Đề tài: UsbGuard 1.3 — Ngăn chặn cắm USB Flash Disk trên Windows",
                 size=10, color=C_MUTE)
         self.tx(sl, 11.5, 7.05, 1.0, 0.3, str(self.slide_count), size=10, color=C_MUTE, align=PP_ALIGN.RIGHT)
 
@@ -227,7 +227,7 @@ def tao_toan_bo_slide():
     sb.tx(sl1, 0.9, 2.2, 11.5, 1.8,
           "XÂY DỰNG ỨNG DỤNG NGĂN CẮM USB FLASH DISK\nTRÊN WINDOWS, CHẠY NHƯ DỊCH VỤ KHÔNG TẮT ĐƯỢC",
           size=28, bold=True, color=C_NAVY)
-    sb.tx(sl1, 0.9, 4.1, 11.5, 0.5, "Sản phẩm phần mềm: UsbGuard 1.2", size=20, italic=True, bold=True, color=C_BLUE)
+    sb.tx(sl1, 0.9, 4.1, 11.5, 0.5, "Sản phẩm phần mềm: UsbGuard 1.3", size=20, italic=True, bold=True, color=C_BLUE)
 
     # Khung tác giả
     box_info = sl1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.9), Inches(4.9), Inches(7.5), Inches(1.6))
@@ -260,7 +260,7 @@ def tao_toan_bo_slide():
         "Mục tiêu 1 — Chặn tự động trong <= 2 giây: Phát hiện ngay lập tức và ngắt kết nối an toàn (eject) mọi USB flash disk và ổ cứng di động khi cắm vào máy.",
         "Mục tiêu 2 — Bảo vệ chuột và bàn phím: Giữ nguyên hoạt động của các thiết bị ngoại vi giao tiếp người dùng chuẩn HID, không gây gián đoạn công việc.",
         "Mục tiêu 3 — Vận hành 'không tắt được': Từ chối lệnh dừng từ SCM (lỗi 1052), từ chối người dùng thường (lỗi 5), và tự động khởi chạy lại sau khoảng 5 giây nếu bị kill.",
-        "Mục tiêu 4 — Quản trị bảo mật: Hỗ trợ 3 chế độ (Chặn tất cả, Danh sách cho phép, Tạm dừng); mật khẩu PBKDF2-SHA256 600000 vòng, khoá chống dò; bảo vệ Registry DACL.",
+        "Mục tiêu 4 — Quản trị bảo mật: Hỗ trợ 3 chế độ (Chặn tất cả, Danh sách cho phép, Tạm dừng); mật khẩu PBKDF2-SHA256 600000 vòng, khoá chống dò; cấu hình mã hoá DPAPI, chỉ dịch vụ ghi được.",
         "Phạm vi: Dịch vụ chặn 3 tầng, giao diện quản lý, bộ cài setup.exe và kiểm thử cắm USB trên Windows 10, 11 và trên máy thật; là phần mềm Device Control chính quy, không phải rootkit."
     ], size=19, gap=16)
 
@@ -273,7 +273,7 @@ def tao_toan_bo_slide():
         "Tầng 2 (Chính sách): Removable Storage Deny_All = 1, chặn đọc, ghi, chạy.",
         "Tầng 3 (Cài thiết bị): Device Installation Restrictions cấm ID lớp 08, không đụng chuột, bàn phím.",
         "Lớp gỡ: SetupAPI + IOCTL (BusType 7), eject, buộc tháo ổ khi đang mở tệp, nạp lại thiết bị khi bỏ chặn.",
-        f"Quy mô: {SO_TEP} tệp C#, {SO_DONG} dòng; Auth, AdminAuth (mật khẩu), UsbPorts (nạp lại cổng USB) là phần mới của bản 1.2."
+        f"Quy mô: {SO_TEP} tệp C#, {SO_DONG} dòng; ConfigStore (cấu hình mã hoá) và Control (kênh điều khiển named pipe) là phần mới của bản 1.3."
     ], size=16, gap=10)
     sb.pic(sl4, "hinh1_kien_truc_3_tang.png", 6.8, 1.8, 5.8, 4.8)
 
@@ -306,13 +306,13 @@ def tao_toan_bo_slide():
     # --------------------------------------------------------------------------
     # SLIDE 8: THIẾT KẾ BẢO MẬT & PHÂN QUYỀN REGISTRY
     # --------------------------------------------------------------------------
-    sl8 = sb.add_slide("Thiết kế bảo mật mật khẩu & Phân quyền Registry", "2. Kiến trúc & Thiết kế")
+    sl8 = sb.add_slide("Bảo mật mật khẩu & cấu hình chỉ dịch vụ ghi được", "2. Kiến trúc & Thiết kế")
     sb.bullets(sl8, 0.8, 1.8, 5.8, 4.8, [
         "Băm mật khẩu PBKDF2 (RFC 8018): HMAC-SHA256, 600000 vòng, muối ngẫu nhiên 16 byte; mã băm cũ (SHA1) tự nâng cấp.",
         "So sánh thời gian hằng (Constant-Time): Duyệt toàn bộ mảng byte bằng phép XOR, chống tấn công kênh kề.",
-        "Khóa cấu hình HKLM\\SOFTWARE\\UsbGuard: Lưu AuthHash, Whitelist, PauseUntil, số lần sai và vị trí cổng USB.",
-        "Phân quyền nghiêm ngặt DACL: Ngắt kế thừa, chỉ cấp FullControl cho SYSTEM và Administrators.",
-        "Chống dò mật khẩu: sai 5 lần khoá 30 giây, mỗi lần sai tiếp gấp đôi, tối đa 1 giờ; đếm trong HKLM, dùng cho giao diện, dòng lệnh và trình gỡ."
+        "Cấu hình 1.3: mã băm, whitelist, hạn tạm dừng, số lần sai gói thành 1 khối mã hoá DPAPI dưới tài khoản SYSTEM (chỉ SYSTEM giải mã được), lưu ở giá trị Config của HKLM\\SOFTWARE\\UsbGuard.",
+        "Chỉ dịch vụ ghi: chủ sở hữu SYSTEM, Administrators chỉ đọc; khối bị sửa hoặc xoá thì dịch vụ ghi lại bản gốc trong khoảng 2 giây, không đọc được thì chặn hết.",
+        "Chống dò mật khẩu: sai 5 lần khoá 30 giây, mỗi lần sai tiếp gấp đôi, tối đa 1 giờ; chính dịch vụ kiểm và đếm, dùng chung cho giao diện, dòng lệnh và trình gỡ."
     ], size=16, gap=10)
     sb.pic(sl8, "hinh9_mo_hinh_bao_mat_pbkdf2.png", 6.8, 1.8, 5.8, 4.8)
 
@@ -321,11 +321,11 @@ def tao_toan_bo_slide():
     # --------------------------------------------------------------------------
     sl10 = sb.add_slide("Quy trình gỡ cài đặt an toàn & Khôi phục hệ thống", "2. Kiến trúc & Thiết kế")
     sb.bullets(sl10, 0.8, 1.8, 5.8, 4.8, [
-        "Xác thực đa tầng: Yêu cầu quyền Administrator (UAC) và xác thực chính xác mật khẩu qua Auth.Verify.",
-        "Đồng bộ qua cờ Registry: Ghi Uninstalling = 1; tiến trình Worker phát hiện cờ và chủ động gọi Stop().",
+        "Xác thực tại dịch vụ: Lệnh gỡ (cần UAC) gửi mật khẩu qua named pipe UsbGuard.Control; chính dịch vụ kiểm mật khẩu.",
+        "Dịch vụ tự dừng: Đúng mật khẩu thì dịch vụ trả quyền khoá cấu hình rồi tự gọi Stop(); bản 1.3 bỏ cờ Uninstalling trong Registry.",
         "Chờ kết thúc an toàn: Vòng lặp chờ tối đa 20 giây cho dịch vụ chuyển hẳn sang STOPPED trước khi xóa.",
         "Hoàn trả cài đặt gốc: Trả USBSTOR và UASPStor về Start = 3, xóa Deny_All và chỉ các mục UsbGuardN của tầng 3, bật lại thiết bị bị chặn.",
-        "Dọn dẹp hệ thống: Xóa toàn bộ khóa Registry HKLM\\SOFTWARE\\UsbGuard và xóa thư mục cài đặt."
+        "Dọn dẹp hệ thống: Xóa khóa Registry HKLM\\SOFTWARE\\UsbGuard và xóa thư mục cài đặt."
     ], size=16, gap=10)
     sb.pic(sl10, "hinh6_luong_go_cai_dat.png", 6.8, 1.8, 5.8, 4.8)
 
@@ -355,29 +355,12 @@ def tao_toan_bo_slide():
     sb.pic(sls, "hinh11_bo_cai_setup.png", 6.2, 2.2, 6.4, 3.6)
 
     # --------------------------------------------------------------------------
-    # SLIDE 11: TẬP LỆNH ĐIỀU KHIỂN DÒNG LỆNH CLI
-    # --------------------------------------------------------------------------
-    sl11 = sb.add_slide("Tập lệnh điều khiển dòng lệnh CLI quản trị", "3. Triển khai & Sử dụng")
-    headers_cli = ["Lệnh CLI", "Quyền", "Ý nghĩa chức năng thực thi"]
-    rows_cli = [
-        ["UsbGuard.exe install [pw]", "Admin", "Cài đặt dịch vụ vào SCM, đặt mật khẩu quản trị, tự khởi động."],
-        ["UsbGuard.exe uninstall [pw]", "Admin", "Xác thực mật khẩu, dừng dịch vụ, xóa SCM và hoàn trả mặc định."],
-        ["UsbGuard.exe status", "Tất cả", "Xem trạng thái (RUNNING), chế độ hoạt động và danh sách whitelist."],
-        ["UsbGuard.exe pause <phút> [pw]", "Admin", "Tạm dừng chế độ chặn trong N phút (1 - 1440) để chép dữ liệu."],
-        ["UsbGuard.exe resume [pw]", "Admin", "Kích hoạt lại chế độ chặn ngay lập tức, không chờ hết giờ."],
-        ["UsbGuard.exe devices [--all]", "Tất cả", "Liệt kê ổ USB đang cắm kèm loại bus để lấy ID thêm whitelist."],
-        ["UsbGuard.exe whitelist add/rm", "Admin", "Thêm hoặc xóa chuỗi ID thiết bị khỏi danh sách cho phép."],
-        ["UsbGuard.exe passwd [cũ] [mới]", "Admin", "Thay đổi mật khẩu quản trị hệ thống."]
-    ]
-    sb.table(sl11, 0.8, 1.8, 11.7, headers_cli, rows_cli, [3.2, 1.2, 7.3], size=14, row_height=0.48)
-
-    # --------------------------------------------------------------------------
     # SLIDE: CHIẾN LƯỢC KIỂM THỬ 3 CẤP
     # --------------------------------------------------------------------------
     sl12 = sb.add_slide("Chiến lược kiểm thử: 3 cấp tự động và thử trên máy thật", "4. Kiểm thử & Đánh giá")
     sb.bullets(sl12, 0.8, 1.8, 11.7, 5.0, [
         f"Cấp 1 — Unit test (xUnit): {U22['dat']}/{U22['tong']} ca đạt trên Windows Server 2022 và {U25['dat']}/{U25['tong']} ca đạt trên Windows Server 2025, kiểm tra băm PBKDF2, khoá chống dò và so khớp danh sách.",
-        f"Cấp 2 — Tích hợp trên Windows Server: {K22['dat']}/{K22['tong']} ca đạt trên Windows Server 2022 và {K25['dat']}/{K25['tong']} ca đạt trên Windows Server 2025, gồm cả chống dò mật khẩu (TC35 đến TC37).",
+        f"Cấp 2 — Tích hợp trên Windows Server: {K22['dat']}/{K22['tong']} ca đạt trên Windows Server 2022 và {K25['dat']}/{K25['tong']} ca đạt trên Windows Server 2025, gồm cả chống dò mật khẩu (TC35 đến TC37) và chống sửa cấu hình bằng regedit (TC41 đến TC47).",
         f"Cấp 3 — Cắm USB thật trên Windows 10 và Windows 11: {W10['dat']}/{W10['tong']} ca đạt trên Windows 10 và {W11['dat']}/{W11['tong']} ca đạt trên Windows 11, cài bằng setup.exe rồi cắm, rút USB.",
         "Thử thủ công trên máy Windows thật: 1 thành viên nhóm thử bản 1.1.0 với USB vật lý, 7 kịch bản đều đạt; phản hồi dẫn tới bản 1.2.",
         "Mọi con số được đọc trực tiếp từ các tệp kết quả của lần chạy."
@@ -453,6 +436,25 @@ def tao_toan_bo_slide():
     ], size=16, gap=10)
 
     # --------------------------------------------------------------------------
+    # SLIDE: LỖI CẤU HÌNH REGISTRY VÀ BẢN 1.3
+    # --------------------------------------------------------------------------
+    sl_r = sb.add_slide("Phản hồi lần 2: Administrator sửa cấu hình bằng regedit và bản 1.3", "4. Kiểm thử & Đánh giá")
+    sb.bullets(sl_r, 0.8, 1.7, 11.7, 1.9, [
+        "Lỗi: ở bản 1.2.1 Administrator mở regedit sửa được mã băm mật khẩu và whitelist trong HKLM\\SOFTWARE\\UsbGuard, tức là tự đặt mật khẩu mới hoặc tự thêm USB.",
+        "Sửa: cấu hình gói thành 1 khối mã hoá DPAPI; khoá thuộc SYSTEM, Administrators chỉ đọc; mọi thay đổi đi qua dịch vụ (named pipe, kiểm mật khẩu); dịch vụ giữ bản trong bộ nhớ và ghi lại nếu bị sửa.",
+    ], size=15, gap=8)
+    def _kqr(d, m):
+        c = d["theo_ma"][m]
+        return ("Đạt" if c["dat"] else "Không đạt")
+    chon_r = [("TC42", "Admin sửa, xoá khoá bằng regedit, reg.exe: bị từ chối"),
+              ("TC43", "Admin tự cấp quyền ghi (Set-Acl): bị từ chối"),
+              ("TC44", "Chiếm quyền sở hữu rồi ghi mã băm giả, whitelist giả: dịch vụ dọn, mật khẩu giả không dùng được"),
+              ("TC46", "Dịch vụ tự lấy lại quyền sở hữu, khoá lại quyền ghi"),
+              ("TC47", "Xoá khối cấu hình: dịch vụ tự ghi lại")]
+    rows_r = [[m, mo, _kqr(K22, m), _kqr(K25, m)] for m, mo in chon_r]
+    sb.table(sl_r, 0.8, 3.25, 11.7, ["Ca", "Tấn công thử", "Server 2022", "Server 2025"], rows_r, [0.9, 7.8, 1.5, 1.5], size=14, row_height=0.5)
+
+    # --------------------------------------------------------------------------
     # SLIDE: ĐÁNH GIÁ ĐÁP ỨNG
     # --------------------------------------------------------------------------
     sl15 = sb.add_slide("Đánh giá mức độ đáp ứng các yêu cầu đề tài", "4. Kiểm thử & Đánh giá")
@@ -463,6 +465,7 @@ def tao_toan_bo_slide():
         ["YC-CN03", "3 chế độ", f"{K22['dat']}/{K22['tong']} ca tích hợp", "Đáp ứng"],
         ["YC-CN06", "Mật khẩu quản trị", f"{U22['dat']}/{U22['tong']} unit test; TC35 đến TC37", "Đáp ứng"],
         ["YC-PCN01", "Không tắt được", "Lỗi 1052 và 5", "Đáp ứng"],
+        ["YC-PCN04", "Admin không sửa được cấu hình", "TC41 đến TC47 đạt" if all(K22["theo_ma"][m]["dat"] and K25["theo_ma"][m]["dat"] for m in ("TC41","TC42","TC43","TC44","TC45","TC46","TC47")) else "Có ca không đạt", "Đáp ứng"],
         ["YC-PCN03", "CPU < 1%, RAM < 50 MB", f"RAM {min(K22['ram_tb_mb'],K25['ram_tb_mb'])} - {max(K22['ram_max_mb'],K25['ram_max_mb'])} MB, CPU {max(K22['cpu_pct'],K25['cpu_pct'])}%", "Đáp ứng"]
     ]
     sb.table(sl15, 0.8, 1.8, 11.7, headers_dg, rows_dg, [1.8, 3.4, 3.6, 2.9], size=16, row_height=0.6)
@@ -474,7 +477,7 @@ def tao_toan_bo_slide():
     sb.bullets(sl16, 0.8, 1.8, 11.7, 5.0, [
         "Chưa có chứng chỉ ký số thương mại: Windows SmartScreen có thể cảnh báo khi cài; hướng phát triển là mua chứng chỉ ký mã.",
         "Chưa chặn MTP/PTP, ổ CD/DVD và Bluetooth: bổ sung bộ lọc cho các loại thiết bị này.",
-        "Administrator hiểu sâu hệ thống vẫn can thiệp được (Safe Mode, sửa Registry ngoại tuyến): giới hạn của giải pháp phần mềm.",
+        "Administrator hiểu sâu hệ thống vẫn can thiệp được (chạy lệnh dưới quyền SYSTEM, thay tệp chương trình, Safe Mode): giới hạn của giải pháp phần mềm; khuyến nghị người dùng hằng ngày dùng tài khoản Standard User.",
         "Phạm vi kiểm thử: đã có 1 lượt thử trên máy thật (bản 1.1.0), cần thử thêm nhiều loại USB và máy; USB giá rẻ không có serial chỉ khớp theo VID/PID.",
         "Hướng phát triển: máy chủ quản trị tập trung nhiều máy trạm, driver lọc chế độ nhân, xác thực 2 yếu tố."
     ], size=17, gap=12)

@@ -1,13 +1,13 @@
 {
   "he_dieu_hanh": "Microsoft Windows Server 2025 Datacenter",
   "phien_ban": "10.0.26100",
-  "dat": 40,
-  "tong": 40,
-  "tu_sua_ms": 1912,
-  "chay_lai_ms": 5408,
-  "ram_tb_mb": 27.6,
-  "ram_max_mb": 27.9,
-  "cpu_pct": 0.04,
+  "dat": 47,
+  "tong": 47,
+  "tu_sua_ms": 1558,
+  "chay_lai_ms": 5536,
+  "ram_tb_mb": 36.2,
+  "ram_max_mb": 36.3,
+  "cpu_pct": 0.01,
   "ca": [
     {
       "id": "TC01",
@@ -49,7 +49,7 @@
       "id": "TC07",
       "ten": "Tự sửa khi registry bị đổi tay",
       "dat": true,
-      "chi_tiet": "khôi phục Start = 4 sau 1912 ms"
+      "chi_tiet": "khôi phục Start = 4 sau 1558 ms"
     },
     {
       "id": "TC31",
@@ -61,7 +61,7 @@
       "id": "TC32",
       "ten": "Tầng 3 tự sửa khi bị xoá tay",
       "dat": true,
-      "chi_tiet": "khôi phục sau 1902 ms"
+      "chi_tiet": "khôi phục sau 1999 ms"
     },
     {
       "id": "TC08",
@@ -79,7 +79,7 @@
       "id": "TC10",
       "ten": "Bị kill tiến trình thì Windows tự chạy lại",
       "dat": true,
-      "chi_tiet": "PID 7332 -> 3088, chạy lại sau 5408 ms"
+      "chi_tiet": "PID 5524 -> 4000, chạy lại sau 5536 ms"
     },
     {
       "id": "TC11",
@@ -127,19 +127,19 @@
       "id": "TC18",
       "ten": "Tạm dừng đúng mật khẩu: mở lại USB",
       "dat": true,
-      "chi_tiet": "USBSTOR Start = 3, sau 777 ms"
+      "chi_tiet": "USBSTOR Start = 3, sau 4 ms"
     },
     {
       "id": "TC19",
       "ten": "Bật lại chặn",
       "dat": true,
-      "chi_tiet": "USBSTOR Start = 4, sau 1924 ms"
+      "chi_tiet": "USBSTOR Start = 4, sau 3 ms"
     },
     {
       "id": "TC20",
       "ten": "Có whitelist: chuyển sang chế độ danh sách cho phép",
       "dat": true,
-      "chi_tiet": "driver mở để USB được phép chạy, sau 1885 ms"
+      "chi_tiet": "driver mở để USB được phép chạy, sau 4 ms"
     },
     {
       "id": "TC21",
@@ -151,7 +151,7 @@
       "id": "TC22",
       "ten": "Xoá whitelist: quay lại chặn tất cả",
       "dat": true,
-      "chi_tiet": "sau 1978 ms"
+      "chi_tiet": "sau 3 ms"
     },
     {
       "id": "TC23",
@@ -193,7 +193,7 @@
       "id": "TC35",
       "ten": "Mật khẩu lưu bằng PBKDF2-SHA256 600.000 vòng, có muối",
       "dat": true,
-      "chi_tiet": "pbkdf2-sha256 600000"
+      "chi_tiet": "Mật khẩu quản trị: PBKDF2-SHA256, 600000 vòng, có muối"
     },
     {
       "id": "TC36",
@@ -208,6 +208,48 @@
       "chi_tiet": "mã 0, số lần sai còn lại 0"
     },
     {
+      "id": "TC41",
+      "ten": "Cấu hình là khối mã hoá DPAPI: không còn mật khẩu/whitelist dạng chữ trong registry",
+      "dat": true,
+      "chi_tiet": "giá trị trong khoá: Config, SeenUsb; Config 390 byte, không thấy 'pbkdf2'"
+    },
+    {
+      "id": "TC42",
+      "ten": "Admin sửa/xoá khoá cấu hình bằng regedit/reg.exe: bị từ chối, vẫn chặn",
+      "dat": true,
+      "chi_tiet": "7/7 lệnh bị từ chối (Access is denied), Deny_All = 1"
+    },
+    {
+      "id": "TC43",
+      "ten": "Admin tự cấp quyền ghi cho mình (Set-Acl) bị từ chối",
+      "dat": true,
+      "chi_tiet": "Set-Acl bị từ chối, ghi sau đó mã 1"
+    },
+    {
+      "id": "TC44",
+      "ten": "Chiếm quyền sở hữu khoá rồi ghi đè (phát lại khối cũ, mã băm giả, cờ gỡ, whitelist): không có tác dụng",
+      "dat": true,
+      "chi_tiet": "dọn giá trị giả sau 1874 ms; mật khẩu kẻ tấn công: gỡ mã 3, tạm dừng mã 3; Deny_All = 1"
+    },
+    {
+      "id": "TC45",
+      "ten": "Sau tấn công, mật khẩu thật vẫn dùng được, cấu hình nguyên vẹn",
+      "dat": true,
+      "chi_tiet": "resume mã 0"
+    },
+    {
+      "id": "TC46",
+      "ten": "Dịch vụ tự lấy lại quyền sở hữu và khoá lại quyền ghi",
+      "dat": true,
+      "chi_tiet": "chủ sở hữu SYSTEM sau 1 ms, admin ghi lại mã 1"
+    },
+    {
+      "id": "TC47",
+      "ten": "Xoá khối cấu hình khi dịch vụ đang chạy: tự ghi lại ngay, có cảnh báo trong nhật ký",
+      "dat": true,
+      "chi_tiet": "ghi lại sau 228 ms"
+    },
+    {
       "id": "TC38",
       "ten": "Admin đổi Startup type (services.msc, sc config): bị từ chối",
       "dat": true,
@@ -217,13 +259,13 @@
       "id": "TC39",
       "ten": "Admin sửa thẳng Registry đặt dịch vụ Disabled: dịch vụ tự trả lại Automatic",
       "dat": true,
-      "chi_tiet": "trả lại sau 1445 ms"
+      "chi_tiet": "trả lại sau 1762 ms"
     },
     {
       "id": "TC40",
       "ten": "Admin xoá cấu hình tự chạy lại khi bị kill: dịch vụ tự đặt lại",
       "dat": true,
-      "chi_tiet": "đặt lại sau 1969 ms"
+      "chi_tiet": "đặt lại sau 2003 ms"
     },
     {
       "id": "TC28",
@@ -235,13 +277,13 @@
       "id": "TC29",
       "ten": "Gỡ đúng mật khẩu: dịch vụ tự dừng và bị xoá",
       "dat": true,
-      "chi_tiet": "mất 6192 ms, sc query trả 1060 (không còn dịch vụ)"
+      "chi_tiet": "mất 5332 ms, sc query trả 1060 (không còn dịch vụ)"
     },
     {
       "id": "TC30",
       "ten": "Trả lại mặc định Windows sau khi gỡ",
       "dat": true,
-      "chi_tiet": ""
+      "chi_tiet": "USBSTOR Start = 3, Deny_All = , khoá cấu hình còn: False, thư mục cài còn: False"
     },
     {
       "id": "TC34",

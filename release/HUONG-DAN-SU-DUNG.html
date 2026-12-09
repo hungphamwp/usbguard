@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Hướng dẫn sử dụng UsbGuard 1.2.1</title>
+<title>Hướng dẫn sử dụng UsbGuard 1.3</title>
 <style>
   @page { size: A4; margin: 16mm 17mm 16mm 19mm; }
   body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1a1a1a; }
@@ -25,7 +25,7 @@
 </head>
 <body>
 
-<div class="top"><img src="anh/logo.png" alt=""><div><h1>Hướng dẫn sử dụng UsbGuard 1.2.1</h1>
+<div class="top"><img src="anh/logo.png" alt=""><div><h1>Hướng dẫn sử dụng UsbGuard 1.3</h1>
 <div class="sub">Phần mềm chặn USB flash disk trên máy tính Windows, chạy như dịch vụ không tắt được.</div></div></div>
 
 <h2>1. UsbGuard làm gì</h2>
@@ -41,15 +41,15 @@
 <p><b>Máy:</b> Windows 10 hoặc Windows 11, 64-bit (Home, Pro, Enterprise đều được). Không cần cài thêm gì. Cần tài khoản có quyền Administrator để cài.</p>
 <table>
   <tr><th>File</th><th>Dùng để</th></tr>
-  <tr><td><code>UsbGuard-Setup-1.2.1.exe</code></td><td>Bộ cài. Khách chỉ cần file này.</td></tr>
+  <tr><td><code>UsbGuard-Setup-1.3.0.exe</code></td><td>Bộ cài. Khách chỉ cần file này.</td></tr>
   <tr><td><code>HUONG-DAN-SU-DUNG.pdf</code></td><td>Tài liệu này</td></tr>
-  <tr><td><code>UsbGuard-1.2.1-khong-cai-dat.zip</code></td><td>Dành cho bộ phận IT: bản chạy bằng dòng lệnh, cài hàng loạt bằng script (mục 9)</td></tr>
+  <tr><td><code>UsbGuard-1.3-khong-cai-dat.zip</code></td><td>Dành cho bộ phận IT: bản chạy bằng dòng lệnh, cài hàng loạt bằng script (mục 9)</td></tr>
 </table>
 
 <h2>3. Cài đặt</h2>
 <ol>
   <li>Nếu trình duyệt (Chrome, Edge) báo file "không thường được tải xuống" hoặc tự chặn: mở danh sách tải xuống, bấm vào file, chọn <b>Keep</b> / <b>Giữ lại</b> (Edge: bấm dấu <b>…</b> rồi <b>Keep anyway</b>). Trình duyệt cảnh báo vì phần mềm mới, chưa có chữ ký số thương mại. Cách khác: tải từ thư mục Google Drive bằng nút Download.</li>
-  <li>Nhấp đúp <b>UsbGuard-Setup-1.2.1.exe</b>, bấm <b>Yes</b> ở hộp thoại hỏi quyền.</li>
+  <li>Nhấp đúp <b>UsbGuard-Setup-1.3.0.exe</b>, bấm <b>Yes</b> ở hộp thoại hỏi quyền.</li>
   <li>Nếu Windows hiện màn hình xanh "Windows protected your PC": bấm <b>More info</b> rồi <b>Run anyway</b>. Màn hình này hiện ra vì phần mềm chưa có chữ ký số thương mại, không phải virus.</li>
   <li>Đọc điều khoản, chọn <b>Tôi đồng ý với các điều khoản trên</b>, bấm <b>Tiếp theo</b>.</li>
   <li><b>Đặt mật khẩu quản trị</b> (ít nhất 8 ký tự) và nhập lại lần nữa.</li>
@@ -102,13 +102,14 @@
   <tr><td>"Thử lại sau … giây/phút"</td><td>Đã nhập sai nhiều lần, chờ hết thời gian ghi trên thông báo rồi nhập lại.</td></tr>
   <tr><td>"Sai mật khẩu quản trị" dù gõ đúng</td><td>Tắt bộ gõ tiếng Việt (Unikey, EVKey) khi gõ mật khẩu và kiểm tra phím Caps Lock.</td></tr>
   <tr><td>Đã cho phép nhưng USB chưa hiện</td><td>Chờ khoảng 10 giây (UsbGuard tự nạp lại USB tối đa 3 lần). Vẫn chưa hiện thì rút USB ra cắm lại.</td></tr>
+  <tr><td>Sửa khoá <code>HKLM\SOFTWARE\UsbGuard</code> trong regedit báo "Cannot edit" hoặc "Access is denied"</td><td>Bình thường: từ bản 1.3 cấu hình chỉ đổi được qua phần mềm quản lý hoặc lệnh <code>UsbGuard.exe</code> kèm mật khẩu quản trị.</td></tr>
   <tr><td>Đổi Startup type của dịch vụ UsbGuard trong services.msc báo "Access is denied"</td><td>Bình thường: từ bản 1.2.1, kể cả tài khoản Administrator cũng không đổi được kiểu khởi động. Nếu ai đó sửa thẳng Registry để đặt Disabled, UsbGuard tự trả lại Automatic trong khoảng 2 giây và ghi vào Nhật ký. Mở phần mềm quản lý cũng tự bật lại dịch vụ nếu thấy nó không chạy.</td></tr>
   <tr><td>Bộ cài báo "UsbGuard đã được cài trên máy này"</td><td>Máy đã có UsbGuard. Gỡ bản cũ (mục 7) rồi cài lại.</td></tr>
   <tr><td>Cần xem lịch sử USB bị chặn</td><td>Tab <b>Nhật ký</b> trong cửa sổ quản lý, hoặc file <code>C:\ProgramData\UsbGuard\usbguard.log</code>.</td></tr>
 </table>
 
 <h2>9. Dành cho bộ phận IT: dòng lệnh</h2>
-<p>Cài im lặng hàng loạt: <code>UsbGuard-Setup-1.2.1.exe /VERYSILENT /ADMINPW=MatKhau</code>. Gỡ im lặng: <code>"C:\Program Files\UsbGuard\unins000.exe" /VERYSILENT /ADMINPW=MatKhau</code>.</p>
+<p>Cài im lặng hàng loạt: <code>UsbGuard-Setup-1.3.0.exe /VERYSILENT /ADMINPW=MatKhau</code>. Gỡ im lặng: <code>"C:\Program Files\UsbGuard\unins000.exe" /VERYSILENT /ADMINPW=MatKhau</code>.</p>
 <table>
   <tr><th>Lệnh (chạy cmd bằng Run as administrator)</th><th>Việc</th></tr>
   <tr><td><code>UsbGuard.exe status</code></td><td>Trạng thái dịch vụ, chế độ, 3 tầng chặn</td></tr>
@@ -121,8 +122,8 @@
 <h2>10. Giới hạn cần biết</h2>
 <ul>
   <li>UsbGuard chặn thiết bị lưu trữ USB (USB flash disk, ổ cứng di động, đầu đọc thẻ). Điện thoại cắm cáp (iPhone, Android kiểu MTP chép ảnh), ổ CD/DVD và Bluetooth không nằm trong phạm vi quản lý của phần mềm và không hiện trong danh sách USB.</li>
-  <li>Mật khẩu quản trị lưu dạng băm PBKDF2-SHA256 600.000 vòng có muối, trong khoá registry mà người dùng thường không đọc được. Muốn dò mật khẩu phải thử qua phần mềm và bị khoá tăng dần như mục 4. Nên đặt mật khẩu dài, khó đoán.</li>
-  <li>Người có mật khẩu Windows Administrator và hiểu sâu hệ thống vẫn có thể can thiệp (ví dụ khởi động vào Safe Mode). UsbGuard ngăn người dùng thông thường, không thay được chính sách bảo mật tổng thể của tổ chức. Nên để nhân viên dùng tài khoản Windows thường (Standard user).</li>
+  <li>Mật khẩu quản trị lưu dạng băm PBKDF2-SHA256 600.000 vòng có muối. Từ bản 1.3, mật khẩu, whitelist và thời hạn tạm dừng gộp thành 1 khối mã hoá (DPAPI của Windows) trong khoá <code>HKLM\SOFTWARE\UsbGuard</code>. Chỉ dịch vụ UsbGuard được ghi khoá này: kể cả Administrator mở regedit cũng không sửa, xoá hay cấp lại quyền được. Nếu ai đó chiếm quyền khoá rồi ghi đè, UsbGuard tự ghi lại cấu hình đúng trong khoảng 2 giây và ghi cảnh báo vào Nhật ký. Muốn dò mật khẩu phải thử qua phần mềm và bị khoá tăng dần như mục 4. Nên đặt mật khẩu dài, khó đoán.</li>
+  <li>Người có mật khẩu Windows Administrator và hiểu sâu hệ thống vẫn có thể can thiệp (ví dụ chạy công cụ dưới quyền SYSTEM, thay file chương trình, khởi động vào Safe Mode). UsbGuard ngăn người dùng thông thường, không thay được chính sách bảo mật tổng thể của tổ chức. Nên để nhân viên dùng tài khoản Windows thường (Standard user).</li>
 </ul>
 
 </body>

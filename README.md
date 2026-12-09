@@ -18,7 +18,13 @@ UsbGuard là 1 **Windows Service** viết bằng C# (.NET Framework 4.8), hoạt
    - Dịch vụ thiết lập thuộc tính `CanStop = false`, khiến Service Control Manager (SCM) của Windows từ chối mọi lệnh dừng (`sc stop`, `Stop-Service`, giao diện `services.msc`), trả về lỗi 1052 kể cả khi người thực hiện là Administrator.
    - Người dùng thông thường không có quyền gửi lệnh điều khiển tới dịch vụ (trả về lỗi 5 Access Denied).
    - Nếu tiến trình dịch vụ bị cưỡng chế kết thúc (`taskkill /F`), cơ chế phục hồi dịch vụ của Windows (`sc failure`) tự động khởi chạy lại dịch vụ sau 5 giây.
-   - Dịch vụ chỉ dừng an toàn khi người quản trị thực hiện lệnh `UsbGuard.exe uninstall` với đúng mật khẩu quản trị đã thiết lập (bật cờ `Uninstalling` trong Registry để dịch vụ chủ động dừng).
+   - Dịch vụ chỉ dừng an toàn khi người quản trị thực hiện lệnh `UsbGuard.exe uninstall` với đúng mật khẩu quản trị. Lệnh gửi qua kênh điều khiển tới dịch vụ; dịch vụ kiểm mật khẩu rồi tự dừng.
+5. **Cấu hình không sửa được bằng regedit (bản 1.3):**
+   - Mật khẩu (băm PBKDF2-SHA256, 600.000 vòng, muối 16 byte), whitelist, thời hạn tạm dừng và bộ đếm nhập sai gộp thành 1 giá trị nhị phân `Config` trong khoá `HKLM\SOFTWARE\UsbGuard`, mã hoá DPAPI dưới tài khoản SYSTEM (chỉ SYSTEM giải mã được).
+   - Khoá registry thuộc sở hữu SYSTEM, chỉ SYSTEM được ghi; Administrators chỉ đọc (không ghi, không đổi quyền); người dùng thường không đọc được.
+   - Giao diện và dòng lệnh không tự ghi cấu hình mà gửi yêu cầu qua named pipe `\\.\pipe\UsbGuard.Control` (chỉ SYSTEM và Administrators mở được, chặn truy cập qua mạng). Phía gửi kiểm PID của đầu pipe đúng là dịch vụ UsbGuard để chống giả mạo.
+   - Dịch vụ giữ cấu hình trong bộ nhớ làm bản gốc: ai chiếm quyền sở hữu khoá rồi ghi đè hay xoá thì sau khoảng 1–2 giây khối gốc được ghi lại, giá trị lạ bị xoá, quyền sở hữu trở về SYSTEM và nhật ký có cảnh báo.
+   - Không đọc được cấu hình (bị phá, bị xoá khi dịch vụ không chạy): dịch vụ chặn tất cả USB và từ chối mọi lệnh quản trị (khoá an toàn).
 
 ## 2. Kiến trúc & mã nguồn
 
@@ -32,8 +38,15 @@ UsbGuard/
 │   ├── UsbDisks.cs      Quét danh sách ổ đĩa (SetupAPI), kiểm tra BusType và gỡ thiết bị (CfgMgr32)
 │   ├── Native.cs        Khai báo P/Invoke Win32 API (kernel32, setupapi, cfgmgr32, advapi32, wtsapi32)
 │   ├── Whitelist.cs     Thuật toán so khớp ID thiết bị với danh sách cho phép
-│   ├── Settings.cs      Quản lý đọc/ghi cấu hình tại HKLM\SOFTWARE\UsbGuard với phân quyền ACL bảo mật
-│   ├── Auth.cs          Băm và xác thực mật khẩu quản trị qua chuẩn PBKDF2-SHA1 với muối 16 byte
+│   ├── Settings.cs      Đọc/ghi khoá HKLM\SOFTWARE\UsbGuard (khối Config, danh sách thiết bị đã gặp)
+│   ├── ConfigData.cs    Định dạng cấu hình và gói tin kênh điều khiển (kiểm thử đơn vị được)
+│   ├── ConfigStore.cs   Mã hoá DPAPI, nạp/lưu cấu hình, tự ghi lại khi bị sửa ngoài dịch vụ
+│   ├── Control.cs       Kênh điều khiển named pipe: dịch vụ nhận lệnh, CLI/giao diện gửi lệnh
+│   ├── AdminAuth.cs     Kiểm mật khẩu quản trị, đếm số lần sai, khoá tạm thời
+│   ├── Acl.cs           Khoá quyền khoá registry cấu hình (chủ sở hữu SYSTEM), kiểm quyền bị đổi
+│   ├── Auth.cs          Băm và xác thực mật khẩu quản trị: PBKDF2-SHA256, 600.000 vòng, muối 16 byte
+│   ├── Gui.cs           Cửa sổ quản lý (WinForms)
+│   ├── UsbPorts.cs      Đọc trạng thái cổng từ hub, "rút ra cắm lại" cổng bằng phần mềm
 │   ├── Password.cs      Hỗ trợ nhập mật khẩu ẩn từ bàn phím hoặc đọc từ tham số dòng lệnh
 │   ├── Installer.cs     Cài đặt, cấu hình phục hồi, thiết lập phân quyền và gỡ bỏ dịch vụ bằng sc.exe
 │   ├── Cli.cs           Xử lý các lệnh quản trị dòng lệnh
@@ -105,12 +118,14 @@ UsbGuard.exe --console
 
 Hệ thống được kiểm thử toàn diện qua 3 cấp độ:
 
-1. **Unit Test tự động (`tests/AuthTests.cs`):**
-   - 12/12 ca kiểm thử đạt trên nền tảng .NET đa nền tảng.
-   - Kiểm tra thuật toán băm PBKDF2 (muối ngẫu nhiên, độ dài, thời gian hằng, từ chối hash giả mạo) và thuật toán so khớp whitelist.
+1. **Unit Test tự động (`tests/AuthTests.cs`, `tests/ConfigDataTests.cs`):**
+   - 43/43 ca đạt trên Windows Server 2022 và 2025.
+   - Kiểm tra băm PBKDF2 (muối ngẫu nhiên, thời gian hằng, từ chối hash giả mạo, khoá tăng dần), so khớp whitelist, định dạng khối cấu hình (đọc/ghi lại, từ chối dữ liệu hỏng) và gói tin kênh điều khiển (độ dài giả, luồng bị cắt, whitelist 500 mục).
 2. **Kiểm thử tích hợp tự động (`tests/integration.ps1`):**
-   - 30 ca kiểm thử tích hợp tự động trên môi trường Windows Server 2022 và Windows Server 2025 qua GitHub Actions CI (`.github/workflows/windows.yml`).
-   - Kiểm tra cài đặt, tự khởi động lại sau sự cố, từ chối lệnh `sc stop` từ Administrator (lỗi 1052), chặn toàn diện người dùng thường (lỗi 5), tự sửa Registry khi bị can thiệp, chuyển đổi 3 chế độ hoạt động và gỡ sạch.
+   - 47/47 ca đạt trên Windows Server 2022 và Windows Server 2025 qua GitHub Actions CI (`.github/workflows/windows.yml`).
+   - Kiểm tra cài đặt, tự khởi động lại sau sự cố, từ chối lệnh `sc stop` từ Administrator (lỗi 1052), chặn người dùng thường (lỗi 5), tự sửa Registry khi bị can thiệp, chống dò mật khẩu, chống đổi Startup type, chuyển đổi 3 chế độ và gỡ sạch.
+   - Bản 1.3 thêm TC41–TC47: Administrator sửa/xoá khoá cấu hình bằng `reg.exe` bị từ chối (7/7 lệnh), tự cấp quyền bằng `Set-Acl` bị từ chối, chiếm quyền sở hữu khoá rồi ghi đè (phát lại khối cũ, mã băm của kẻ tấn công, cờ gỡ, whitelist) không có tác dụng, dịch vụ tự lấy lại quyền sở hữu và ghi lại khối bị xoá.
+   - Kiểm thử cắm USB thật trong máy ảo Windows 10/11 (`tests/e2e/`): 21/21 ca đạt trên mỗi bản.
 3. **Kịch bản kiểm thử thủ công với USB vật lý (`tests/KICH-BAN-KIEM-THU.md`):**
    - 7 kịch bản kiểm thử thực tế trên máy có cổng USB vật lý (cắm USB flash disk thật, kiểm tra gỡ bỏ, xác thực whitelist, kiểm tra tính độc lập của chuột/bàn phím HID).
 
@@ -129,5 +144,5 @@ Hệ thống được kiểm thử toàn diện qua 3 cấp độ:
 ## 6. Giới hạn đã biết
 
 - Nhận diện thiết bị theo cặp VID/PID: Nếu 2 thiết bị USB cùng hãng, cùng chủng loại và không có số serial phân biệt từ nhà sản xuất, chính sách whitelist theo VID/PID sẽ áp dụng cho cả 2. Giải pháp khuyến nghị là ưu tiên cấu hình theo số serial phần cứng hoặc sử dụng chế độ `pause` có thời hạn.
-- Giới hạn quyền Administrator cấp cao nhất: Administrator có quyền khởi động máy vào chế độ Safe Mode hoặc can thiệp trực tiếp vào ổ cứng ngoại tuyến (offline registry editing) vẫn có thể vô hiệu hóa dịch vụ. Đây là giới hạn tự nhiên của mô hình phân quyền hệ điều hành Windows khi không sử dụng giải pháp bảo mật phần cứng chuyên dụng.
+- Giới hạn quyền Administrator cấp cao nhất: từ bản 1.3, Administrator không còn sửa được mật khẩu, whitelist hay thời hạn tạm dừng bằng regedit. Tuy vậy Administrator vẫn là chủ máy: có thể chạy chương trình dưới quyền SYSTEM (ví dụ PsExec -s), thay tệp UsbGuard.exe, xoá dịch vụ rồi khởi động lại máy, vào Safe Mode hoặc sửa registry ngoại tuyến. Mục tiêu của UsbGuard là người dùng thường không tắt được và Administrator không tắt được "bằng cách thông thường". Khuyến nghị: nhân viên dùng tài khoản Standard User, mật khẩu Administrator chỉ bộ phận IT giữ. Đây là giới hạn tự nhiên của mô hình phân quyền hệ điều hành Windows khi không sử dụng giải pháp bảo mật phần cứng chuyên dụng.
 - Phạm vi thiết bị: Phiên bản hiện tại tập trung kiểm soát các thiết bị lưu trữ dạng khối (USB Mass Storage và UAS). Thiết bị truyền thông đa phương tiện MTP/PTP (như điện thoại thông minh) hoặc thiết bị quang (CD/DVD) nằm ngoài phạm vi xử lý của phiên bản này.

@@ -33,7 +33,7 @@ THONG_TIN = {
     "khoa": "KHOA CÔNG NGHỆ THÔNG TIN",
     "loai_bao_cao": "BÁO CÁO SEMINAR CHUYÊN ĐỀ",
     "de_tai": "XÂY DỰNG ỨNG DỤNG NGĂN NGƯỜI DÙNG CẮM USB FLASH DISK VÀO MÁY TÍNH WINDOWS, CHẠY NHƯ DỊCH VỤ KHÔNG TẮT ĐƯỢC",
-    "ten_san_pham": "UsbGuard 1.2.1",
+    "ten_san_pham": "UsbGuard 1.3",
     "sinh_vien": "Phạm Văn Hưng",
     "mssv": "3120410225",
     "giang_vien": "............................................",
@@ -231,7 +231,7 @@ def table_xml(headers, rows, widths, sz=22, alignments=None):
     tot = sum(widths)
     aligns = alignments or ["left"] * len(headers)
     bd = '<w:tcBorders>' + ''.join(f'<w:{s} w:val="single" w:color="808080" w:sz="4"/>' for s in ("top", "left", "bottom", "right")) + '</w:tcBorders>'
-    mar = '<w:tcMar><w:top w:type="dxa" w:w="80"/><w:left w:type="dxa" w:w="120"/><w:bottom w:type="dxa" w:w="80"/><w:right w:type="dxa" w:w="120"/></w:tcMar>'
+    mar = '<w:tcMar><w:top w:type="dxa" w:w="40"/><w:left w:type="dxa" w:w="120"/><w:bottom w:type="dxa" w:w="40"/><w:right w:type="dxa" w:w="120"/></w:tcMar>'
 
     def cell(text, w, is_head=False, align="left"):
         shd = '<w:shd w:fill="D9E2F3" w:val="clear"/>' if is_head else ''
@@ -498,7 +498,7 @@ class BaoCaoUsbGuard:
         self.h2("1.4. Đối tượng, phạm vi và giới hạn của đề tài")
         self.p("**Đối tượng nghiên cứu:** Kiến trúc hệ thống Windows, cây thiết bị Plug and Play, mô hình Windows Service, Service Control Manager (SCM), Windows Registry, chuẩn lưu trữ USB Mass Storage (BOT/UAS), và các API Win32 tầng thấp.")
         self.p("**Phạm vi áp dụng:** Hệ điều hành Microsoft Windows 64-bit (bao gồm Windows 10, Windows 11, Windows Server 2022 và Windows Server 2025).")
-        self.p("**Phạm vi sản phẩm:** UsbGuard 1.2 gồm dịch vụ chạy nền (3 tầng chặn, lớp gỡ thiết bị, 3 chế độ vận hành, cơ chế 'không tắt được'), giao diện quản lý đồ họa WinForms, bộ cài `setup.exe` tiếng Việt có đặt mật khẩu và trình gỡ, cùng quy trình kiểm thử tự động có cắm USB thật trên Windows 10 và Windows 11. Bản 1.2 bổ sung tự nạp lại USB đã bị Windows tháo và khoá chống dò mật khẩu.")
+        self.p("**Phạm vi sản phẩm:** UsbGuard 1.3 gồm dịch vụ chạy nền (3 tầng chặn, lớp gỡ thiết bị, 3 chế độ vận hành, cơ chế 'không tắt được'), giao diện quản lý đồ họa WinForms, bộ cài `setup.exe` tiếng Việt có đặt mật khẩu và trình gỡ, cùng quy trình kiểm thử tự động có cắm USB thật trên Windows 10 và Windows 11. Bản 1.2 bổ sung tự nạp lại USB đã bị Windows tháo và khoá chống dò mật khẩu; bản 1.3 mã hoá cấu hình và chỉ cho dịch vụ ghi, để Administrator không sửa được bằng regedit.")
         self.p("**Giới hạn kỹ thuật đã xác định:**")
         self.b("Phiên bản hiện tại tập trung vào kiểm soát các thiết bị lưu trữ dạng khối (Mass Storage Class và UAS). Các thiết bị truyền thông đa phương tiện MTP/PTP (như điện thoại thông minh Android/iOS) và ổ đĩa quang CD/DVD chưa nằm trong phạm vi xử lý.")
         self.b("Danh sách cho phép nhận diện USB theo số serial (hoặc chuỗi VID/PID); với các thiết bị cùng model không có số serial duy nhất từ nhà sản xuất, chính sách sẽ áp dụng chung.")
@@ -578,7 +578,7 @@ class BaoCaoUsbGuard:
         self.b("`S-1-5-18` (`WellKnownSidType.LocalSystemSid`): Tài khoản LocalSystem của dịch vụ.")
         self.b("`S-1-5-32-544` (`WellKnownSidType.BuiltinAdministratorsSid`): Nhóm quản trị viên máy tính.")
         self.b("`S-1-5-32-545` (`WellKnownSidType.BuiltinUsersSid`): Nhóm người dùng thông thường.")
-        self.p("Danh sách kiểm soát quyền truy cập tùy ý (**DACL - Discretionary Access Control List**) quy định cụ thể quyền đọc, ghi, xóa của từng SID trên đối tượng. Khi tạo khóa Registry `HKLM\\SOFTWARE\\UsbGuard`, nếu ứng dụng ngắt quyền kế thừa từ khóa cha và chỉ gán quyền `FullControl` cho LocalSystem và Administrators, thì nhóm Users thông thường sẽ bị hệ điều hành từ chối hoàn toàn khi cố gắng truy cập khóa này.")
+        self.p("Danh sách kiểm soát quyền truy cập tùy ý (**DACL - Discretionary Access Control List**) quy định cụ thể quyền đọc, ghi, xóa của từng SID trên đối tượng. Khi tạo khóa Registry `HKLM\\SOFTWARE\\UsbGuard`, nếu ứng dụng ngắt quyền kế thừa, đặt chủ sở hữu là LocalSystem, cho LocalSystem `FullControl` và Administrators chỉ đọc, thì Users bị từ chối hoàn toàn và Administrators không ghi được (mục 3.15).")
 
         self.h2("2.9. Chuẩn băm và dẫn xuất khóa bảo mật PBKDF2")
         self.p("Để bảo vệ mật khẩu quản trị, UsbGuard tuân thủ chuẩn mật mã học quốc tế **RFC 8018 (PKCS #5 v2.0)** về hàm dẫn xuất khóa dựa trên mật khẩu (**PBKDF2** - Password-Based Key Derivation Function 2):")
@@ -593,7 +593,7 @@ class BaoCaoUsbGuard:
         self.b("**Phần mềm DLP thương mại (Symantec, McAfee):** Chi phí cao, cấu hình cồng kềnh và chiếm dụng lớn tài nguyên bộ nhớ (trên 500 MB RAM).")
         self.b("**Các dự án mã nguồn mở tham khảo:** `JBalanza/USBBlocker` (khóa màn hình khi cắm USB lạ, gây bất tiện); `sidd607/usbAlert` (bắt sự kiện SetupAPI nhưng thiếu lớp chặn driver và chống tắt); `amir13872/usb-control-application` (chạy dạng ứng dụng thường, dễ bị tắt qua Task Manager); `Den-Sec/USBBlocker` (PowerShell thao tác Registry khóa USBSTOR).")
 
-        headers_ss = ["Tiêu chí so sánh", "Group Policy (GPO)", "Microsoft Intune", "Dự án nguồn mở tham khảo", "Giải pháp UsbGuard 1.2"]
+        headers_ss = ["Tiêu chí so sánh", "Group Policy (GPO)", "Microsoft Intune", "Dự án nguồn mở tham khảo", "Giải pháp UsbGuard 1.3"]
         widths_ss = [2200, 2200, 2200, 2200, 2271]
         rows_ss = [
             ["Yêu cầu hạ tầng", "Active Directory / Domain", "Đám mây Azure / Intune", "Máy tính cá nhân", "Độc lập, mọi bản Windows"],
@@ -629,9 +629,9 @@ class BaoCaoUsbGuard:
             ["YC-PCN01", "Phi chức năng", "Cơ chế 'không tắt được' đối với người dùng.", "SCM từ chối lệnh Stop (lỗi 1052); User thường bị chặn (lỗi 5)."],
             ["YC-PCN02", "Phi chức năng", "Tự phục hồi sau sự cố cưỡng chế tiến trình.", "Windows tự động chạy lại dịch vụ sau khoảng 5 giây (cấu hình 5000 ms)."],
             ["YC-PCN03", "Phi chức năng", "Hiệu năng tiêu thụ tài nguyên tối thiểu.", "Chiếm dụng CPU < 1%, tiêu thụ bộ nhớ RAM < 50 MB."],
-            ["YC-PCN04", "Phi chức năng", "Bảo mật thông tin cấu hình và mã băm mật khẩu.", "DACL khóa chặt HKLM\\SOFTWARE\\UsbGuard, chỉ SYSTEM/Admin đọc."]
+            ["YC-PCN04", "Phi chức năng", "Bảo mật thông tin cấu hình và mã băm mật khẩu.", "Cấu hình mã hoá DPAPI trong HKLM\\SOFTWARE\\UsbGuard; chỉ SYSTEM ghi, Administrators chỉ đọc, Users không đọc."]
         ]
-        self.tbl("TBL_YC", "Bảng 3.1: Danh mục yêu cầu chức năng và phi chức năng của UsbGuard", headers_yc, rows_yc, widths_yc, ["center", "center", "left", "left"])
+        self.tbl("TBL_YC", "Bảng 3.1: Danh mục yêu cầu chức năng và phi chức năng của UsbGuard", headers_yc, rows_yc, widths_yc, ["center", "center", "left", "left"], sz=20)
 
         self.h2("3.2. Phân tích tác nhân và biểu đồ ca sử dụng (Use Case)")
         self.p("Hệ thống tương tác với 3 tác nhân (Actor) chính:")
@@ -677,13 +677,13 @@ class BaoCaoUsbGuard:
         self.b("**Khối bảo mật & Lưu trữ:** `Auth.cs` (băm PBKDF2-SHA256), `AdminAuth.cs` (kiểm tra mật khẩu và khoá chống dò), `Settings.cs` (đọc ghi HKLM\\SOFTWARE\\UsbGuard), `Reg.cs` (phân quyền DACL).")
         self.b("**Khối hạ tầng tầng thấp:** `Native.cs` (khai báo P/Invoke Win32 API), `Sys.cs` (thực thi tiến trình phụ trợ), `Log.cs` (nhật ký hệ thống), `Constants.cs` (hằng số).")
 
-        self.fig("hinh2_so_do_thanh_phan.png", "Hình 3.3: Sơ đồ thành phần hệ thống và các tệp mã nguồn", width_cm=13.0)
+        self.fig("hinh2_so_do_thanh_phan.png", "Hình 3.3: Sơ đồ thành phần hệ thống và các tệp mã nguồn", width_cm=14.0)
 
         self.h2("3.7. Thiết kế luồng xử lý vòng kiểm tra dịch vụ (Worker.Tick)")
         self.p("Trái tim của dịch vụ là phương thức `Worker.Tick`. Mỗi khi được kích hoạt (bởi sự kiện WMI tức thì hoặc bởi Timer định kỳ 2 giây), luồng xử lý thực hiện tuần tự các bước:")
         self.b("Bước 1: Sử dụng khóa luồng `lock (_gate)` để ngăn chặn việc chạy lồng nhau nếu vòng kiểm tra trước chưa kết thúc.")
-        self.b("Bước 2: Kiểm tra cờ `Settings.Uninstalling`. Nếu cờ bật, dịch vụ dừng Timer và chủ động gọi `Stop()` để kết thúc an toàn.")
-        self.b("Bước 3: Kiểm tra trạng thái tạm dừng `Settings.IsPaused`. Nếu đang tạm dừng, thả khoá các ổ đã buộc tháo, mở driver (`Enforcer.Unblock()`), bật lại các thiết bị bị tắt và nạp lại thiết bị đã bị chặn.")
+        self.b("Bước 2 (bản 1.3): Nếu đã nhận lệnh gỡ đúng mật khẩu (`Settings.Frozen`) thì không làm gì nữa. Nếu không, gọi `ConfigStore.Verify()` so khối `Config` trong Registry với bản gốc trong bộ nhớ, bị thay hoặc xoá thì ghi lại, khoá lại quyền và ghi cảnh báo (mục 3.15).")
+        self.b("Bước 3: Kiểm tra trạng thái tạm dừng trong cấu hình đang giữ (`cfg.IsPausedAt`). Nếu đang tạm dừng, thả khoá các ổ đã buộc tháo, mở driver (`Enforcer.Unblock()`), bật lại các thiết bị bị tắt và nạp lại thiết bị đã bị chặn.")
         self.b("Bước 4: Đọc danh sách Whitelist. Nếu rỗng, đặt chế độ CHẶN TẤT CẢ và gọi `Enforcer.Block()` (đủ 3 tầng). Nếu có mục, đặt chế độ DANH SÁCH CHO PHÉP và gọi `Enforcer.Unblock()` để thiết bị hợp lệ chạy được.")
         self.b("Bước 5: Gọi `UsbDisks.Scan()` lấy danh sách ổ đĩa USB đang kết nối. Ổ nào không khớp Whitelist thì gỡ bằng `UsbDisks.Eject(disk)` (có buộc tháo ổ khi cần), hiện cảnh báo `WTSSendMessage` và ghi nhật ký.")
         self.b("Bước 6: Duyệt `UsbDisks.PresentUsbStorage()` để báo người dùng về thiết bị bị chặn ngay từ driver, và nạp lại 1 lần USB được phép nhưng đang ở trạng thái lỗi.")
@@ -707,20 +707,17 @@ class BaoCaoUsbGuard:
         self.fig("hinh7_cay_thiet_bi_usb.png", "Hình 3.6: Cây thiết bị PnP và ranh giới gỡ bỏ an toàn tránh ảnh hưởng hub", width_cm=12.0)
 
         self.h2("3.10. Thiết kế cấu trúc lưu trữ cấu hình trong Windows Registry")
-        self.p("Toàn bộ trạng thái và cấu hình vận hành của UsbGuard được lưu trữ tập trung tại phân nhánh Registry hệ thống `HKLM\\SOFTWARE\\UsbGuard`:")
+        self.p("Toàn bộ cấu hình của UsbGuard nằm tại `HKLM\\SOFTWARE\\UsbGuard`. Từ bản 1.3, các thông tin cần bảo vệ (mật khẩu, whitelist, tạm dừng, bộ đếm nhập sai) không còn là các giá trị dạng chữ riêng lẻ mà gộp vào 1 khối nhị phân `Config` đã mã hoá (mục 3.15):")
 
         headers_reg = ["Tên giá trị (Value)", "Kiểu dữ liệu", "Mục đích sử dụng", "Ví dụ giá trị thực tế"]
         widths_reg = [2000, 1800, 3600, 3671]
         rows_reg = [
-            ["AuthHash", "REG_SZ", "Chuỗi băm mật khẩu quản trị chuẩn PBKDF2-SHA256.", "pbkdf2-sha256$600000$rQ...==$Ab...=="],
-            ["Uninstalling", "REG_QWORD", "Cờ báo hiệu dịch vụ cần tự dừng để phục vụ gỡ cài đặt.", "0L (bình thường), 1L (đang gỡ)"],
-            ["PauseUntil", "REG_QWORD", "Thời điểm hết hạn tạm dừng tính theo Ticks UTC.", "638989536000000000L"],
-            ["Whitelist", "REG_MULTI_SZ", "Danh sách các chuỗi định danh USB được phép sử dụng.", "VID_0951&PID_1666\\0 08606E6B..."],
+            ["Config", "REG_BINARY", "Khối cấu hình mã hoá DPAPI (phạm vi SYSTEM) chứa: mã băm mật khẩu PBKDF2-SHA256, whitelist, thời điểm hết tạm dừng, số lần nhập sai và thời điểm hết khoá.", "01 00 00 00 D0 8C 9D DF ... (không đọc được nếu không phải SYSTEM)"],
             ["DisabledDevices", "REG_MULTI_SZ", "Danh sách thiết bị tạm bị vô hiệu hóa bởi pnputil.", "USB\\VID_0951&PID_1666\\0860..."],
             ["SeenUsb", "REG_MULTI_SZ", "Vị trí cổng (hub và số cổng) của các USB lưu trữ từng thấy, dùng để nạp lại USB đã bị tháo.", "USB\\VID_0951&PID_1666\\0860...|<hub>|3|..."],
-            ["AuthFails, AuthLockUntil", "REG_QWORD", "Số lần nhập sai mật khẩu liên tiếp và thời điểm hết khoá (Ticks UTC).", "5L, 638989536300000000L"]
-        ]
-        self.tbl("TBL_REG", "Bảng 3.2: Đặc tả cấu trúc lưu trữ cấu hình HKLM\\SOFTWARE\\UsbGuard", headers_reg, rows_reg, widths_reg, ["center", "center", "left", "left"])
+            ["AuthHash, Whitelist, PauseUntil, Uninstalling, AuthFails, AuthLockUntil", "(bản 1.2.1 trở về trước)", "Các giá trị dạng chữ của bản cũ. Bản 1.3 đọc 1 lần để chuyển vào khối Config rồi xoá; nếu ai đó tạo lại, dịch vụ xoá và ghi cảnh báo.", "Không còn dùng"]
+]
+        self.tbl("TBL_REG", "Bảng 3.2: Đặc tả cấu trúc lưu trữ cấu hình HKLM\\SOFTWARE\\UsbGuard", headers_reg, rows_reg, widths_reg, ["center", "center", "left", "left"], sz=20)
 
         self.h2("3.11. Thiết kế cơ chế 'không tắt được' và tự phục hồi dịch vụ")
         self.p("Để đáp ứng yêu cầu 'chạy như dịch vụ không tắt được' theo đúng chuẩn mực bảo mật doanh nghiệp, UsbGuard kết hợp 3 lớp cơ chế kỹ thuật đồng bộ:")
@@ -732,17 +729,17 @@ class BaoCaoUsbGuard:
 
         self.h2("3.12. Thiết kế bảo mật thông tin và phân quyền Registry DACL")
         self.p("Hệ thống áp dụng các tiêu chuẩn an ninh thông tin nghiêm ngặt để bảo vệ toàn vẹn dữ liệu cấu hình:")
-        self.b("Khóa Registry `HKLM\\SOFTWARE\\UsbGuard` được ngắt kế thừa quyền (`SetAccessRuleProtection(true, false)`) và chỉ cấp `FullControl` cho 2 SID: `LocalSystem` và `BuiltinAdministrators`. Nhóm người dùng thường không có quyền đọc, ngăn việc sao chép chuỗi mã băm `AuthHash` để bẻ khóa ngoại tuyến.")
+        self.b("Khóa Registry `HKLM\\SOFTWARE\\UsbGuard` được ngắt kế thừa quyền (`SetAccessRuleProtection(true, false)`), chủ sở hữu là SYSTEM; chỉ SYSTEM có `FullControl`, Administrators chỉ có quyền đọc (bản 1.2.1 trở về trước Administrators có `FullControl`, xem mục 3.15). Nhóm người dùng thường không có quyền đọc.")
         self.b("Cơ chế nhập mật khẩu an toàn (`Password.cs`): đọc phím với thuộc tính ẩn `Console.ReadKey(true)`, không hiển thị ký tự và không ghi vết vào lịch sử dòng lệnh. Giao diện quản lý hỏi mật khẩu cho mọi thao tác.")
-        self.b("**Băm mật khẩu (bản 1.2):** PBKDF2-HMAC-SHA256, muối ngẫu nhiên 16 byte, 600000 vòng (trước đây là SHA1, 100000 vòng). Mã băm của bản cũ vẫn dùng được và được băm lại ở lần nhập đúng kế tiếp (`Auth.NeedsRehash`).")
-        self.b("**Chống dò mật khẩu (`AdminAuth.cs`):** Số lần sai lưu trong Registry HKLM (người dùng thường không sửa được) nên đóng mở lại phần mềm không xóa được. Sai 4 lần đầu chưa khoá; lần thứ 5 khoá 30 giây, mỗi lần sai tiếp gấp đôi, tối đa 1 giờ; nhập đúng thì về 0. Giao diện, dòng lệnh và trình gỡ dùng chung 1 hàm kiểm tra.")
+        self.b("**Băm mật khẩu (từ bản 1.2):** PBKDF2-HMAC-SHA256, muối ngẫu nhiên 16 byte, 600000 vòng (trước đây là SHA1, 100000 vòng). Mã băm của bản cũ vẫn dùng được và được băm lại ở lần nhập đúng kế tiếp (`Auth.NeedsRehash`).")
+        self.b("**Chống dò mật khẩu (`AdminAuth.cs`):** Số lần sai lưu trong khối cấu hình mã hoá do dịch vụ giữ (cả Administrator cũng không sửa được) nên đóng mở lại phần mềm không xóa được. Sai 4 lần đầu chưa khoá; lần thứ 5 khoá 30 giây, mỗi lần sai tiếp gấp đôi, tối đa 1 giờ; nhập đúng thì về 0. Giao diện, dòng lệnh và trình gỡ dùng chung 1 hàm kiểm tra.")
 
-        self.fig("hinh9_mo_hinh_bao_mat_pbkdf2.png", "Hình 3.8: Thiết kế bảo mật mật khẩu PBKDF2 và phân quyền DACL", width_cm=12.0)
+        self.fig("hinh9_mo_hinh_bao_mat_pbkdf2.png", "Hình 3.8: Thiết kế bảo mật mật khẩu PBKDF2 và phân quyền DACL", width_cm=13.0)
 
         self.h2("3.13. Thiết kế quy trình gỡ cài đặt an toàn có xác thực mật khẩu")
-        self.p("Vì dịch vụ không nhận lệnh Stop trực tiếp, quy trình gỡ cài đặt được thiết kế thông qua cơ chế cờ báo hiệu an toàn:")
+        self.p("Vì dịch vụ không nhận lệnh Stop trực tiếp, quy trình gỡ cài đặt đi qua kênh điều khiển của chính dịch vụ:")
         self.b("Người dùng chạy `UsbGuard.exe uninstall <mật_khẩu>` (hoặc nút \"Gỡ cài đặt\", hoặc trình gỡ của bộ cài). Chương trình kiểm tra quyền Administrator và xác thực mật khẩu qua PBKDF2.")
-        self.b("Nếu xác thực thành công, chương trình ghi cờ `Uninstalling = 1` vào Registry. Dịch vụ `Worker` trong vòng kiểm tra tiếp theo đọc cờ này sẽ chủ động dừng Timer và gọi `Stop()`.")
+        self.b("Chương trình gửi lệnh `uninstall` kèm mật khẩu qua named pipe `\\\\.\\pipe\\UsbGuard.Control`. Dịch vụ tự kiểm mật khẩu; đúng thì ngừng ghi cấu hình, trả quyền ghi khoá cấu hình cho Administrators để trình gỡ xoá được, rồi tự dừng. Bản 1.2.1 trở về trước dùng cờ `Uninstalling` trong Registry: Administrator đặt cờ này bằng regedit là dừng được dịch vụ mà không cần mật khẩu, nên bản 1.3 bỏ cờ đó.")
         self.b("Tiến trình gỡ chờ dịch vụ dừng hẳn (tối đa 20 giây), xóa dịch vụ khỏi SCM (`sc delete`), trả lại cấu hình Windows (`USBSTOR Start = 3`, xóa `Deny_All`, xóa các mục `UsbGuardN` của tầng 3 và giữ nguyên mục của công ty), bật lại và nạp lại thiết bị bị chặn, xóa khóa `HKLM\\SOFTWARE\\UsbGuard` và các tệp cài đặt.")
 
         self.fig("hinh6_luong_go_cai_dat.png", "Hình 3.9: Quy trình gỡ cài đặt bảo mật và khôi phục cài đặt gốc Windows", width_cm=11.0)
@@ -754,6 +751,20 @@ class BaoCaoUsbGuard:
         self.b("**Rút ra cắm lại bằng phần mềm:** Khi USB được phép dùng (đang tạm dừng hoặc có trong danh sách cho phép) mà đã bị tháo, gửi `IOCTL_USB_HUB_CYCLE_PORT` tới đúng cổng đó. Windows nhận lại USB như vừa cắm vào, không ảnh hưởng thiết bị khác. Thử tối đa 3 lần, mỗi lần cách nhau 10 giây (khắc phục lỗi a).")
         self.b("**Không dùng `pnputil /restart-device` cho USB mã 47:** lệnh này làm USB chuyển sang mã 14 (đòi khởi động lại máy).")
 
+        self.h2("3.15. Thiết kế chống sửa cấu hình qua Registry (bản 1.3)")
+        self.p("Khi thử bản 1.2.1, 1 thành viên nhóm phát hiện lỗi nghiêm trọng: Administrator mở regedit vào `HKLM\\SOFTWARE\\UsbGuard` sửa được trực tiếp mã băm mật khẩu (`AuthHash`), whitelist, thời hạn tạm dừng, bộ đếm nhập sai và cờ `Uninstalling`. Nghĩa là thay mật khẩu bằng mã băm của mật khẩu mình chọn, tự thêm USB vào whitelist hay tắt dịch vụ mà không cần biết mật khẩu quản trị. Nguyên nhân: khoá cấp `FullControl` cho Administrators, cấu hình lưu dạng chữ, và giao diện, dòng lệnh tự ghi thẳng vào khoá. Bản 1.3 thiết kế lại theo 5 nguyên tắc:")
+        headers_rg = ["Nguyên tắc", "Cách làm trong bản 1.3"]
+        widths_rg = [2600, 6471]
+        rows_rg = [
+            ["Chỉ dịch vụ được ghi", "Khoá cấu hình thuộc sở hữu SYSTEM, DACL ngắt kế thừa: SYSTEM có Full, Administrators chỉ đọc. Administrator không sửa, xoá giá trị hay đổi quyền (WRITE_DAC) được (`Acl.cs`)."],
+            ["Không lưu dạng chữ", "Mật khẩu, whitelist, tạm dừng, bộ đếm sai gộp thành 1 khối `Config` mã hoá DPAPI theo tài khoản SYSTEM, có entropy riêng. Đọc được khối cũng không thấy mã băm hay whitelist (`ConfigStore.cs`)."],
+            ["Thay đổi đi qua dịch vụ", "Giao diện và dòng lệnh gửi yêu cầu qua named pipe `UsbGuard.Control` (chỉ SYSTEM và Administrators mở được, cấm truy cập qua mạng). Dịch vụ kiểm mật khẩu, đếm sai, rồi mới ghi. Phía gửi kiểm PID đầu pipe đúng là tiến trình dịch vụ để chống pipe giả (`Control.cs`)."],
+            ["Bản gốc nằm trong bộ nhớ", "Dịch vụ giữ cấu hình đang dùng trong bộ nhớ. Mỗi vòng kiểm tra (2 giây) so khối trong Registry với bản gốc: khác hoặc bị xoá thì ghi lại, gặp giá trị dạng chữ của bản cũ thì xoá, ghi cảnh báo vào nhật ký. Ai chiếm quyền sở hữu khoá (SeTakeOwnership) thì dịch vụ dùng đặc quyền SeTakeOwnership, SeRestore của SYSTEM lấy lại quyền rồi khoá lại."],
+            ["Khoá an toàn khi mất cấu hình", "Không giải mã được khối (bị phá, bị xoá khi dịch vụ không chạy): dịch vụ coi như whitelist rỗng và không tạm dừng, tức CHẶN TẤT CẢ, và từ chối mọi lệnh quản trị cho tới khi đọc lại được cấu hình."],
+        ]
+        self.tbl("TBL_RG", "Bảng 3.3: Thiết kế chống sửa cấu hình qua Registry ở bản 1.3", headers_rg, rows_rg, widths_rg, ["left", "left"], sz=19)
+        self.add(para("**Giới hạn còn lại:** Administrator vẫn là chủ máy, có thể chạy chương trình dưới quyền SYSTEM (ví dụ PsExec -s), thay tệp `UsbGuard.exe`, xoá dịch vụ rồi khởi động lại máy, hoặc vào Safe Mode. Bản 1.3 chặn được cách sửa thông thường (regedit, reg.exe, đổi quyền khoá), còn để chống Administrator hoàn toàn thì nhân viên cần dùng tài khoản Standard User (mục 6.2).", before=160))
+
     # ==========================================================================
     # CHƯƠNG 4: CÀI ĐẶT VÀ TRIỂN KHAI ỨNG DỤNG
     # ==========================================================================
@@ -764,7 +775,11 @@ class BaoCaoUsbGuard:
         "UsbDisks.cs": "Lớp gỡ: quét SetupAPI/IOCTL, eject, buộc tháo ổ, nạp lại thiết bị.",
         "Gui.cs": "Giao diện quản lý WinForms: thanh trạng thái, 3 tab, hộp thoại mật khẩu.",
         "Installer.cs": "Cài đặt/gỡ dịch vụ qua sc.exe, cấu hình phục hồi, xác thực khi gỡ.",
-        "Settings.cs": "Đọc/ghi cấu hình Registry tại HKLM\\SOFTWARE\\UsbGuard.",
+        "Settings.cs": "Đọc/ghi khoá HKLM\\SOFTWARE\\UsbGuard (khối Config, danh sách USB đã gặp), xoá giá trị dạng chữ của bản cũ.",
+        "ConfigData.cs": "Định dạng khối cấu hình (mật khẩu, whitelist, tạm dừng, đếm sai) và gói tin kênh điều khiển.",
+        "ConfigStore.cs": "Mã hoá DPAPI, nạp/lưu cấu hình, giữ bản gốc trong bộ nhớ và tự ghi lại khi bị sửa ngoài dịch vụ.",
+        "Control.cs": "Kênh điều khiển named pipe: dịch vụ nhận lệnh có mật khẩu, CLI/giao diện gửi lệnh và kiểm PID dịch vụ.",
+        "Acl.cs": "Đặt chủ sở hữu SYSTEM và quyền chỉ đọc cho Administrators trên khoá cấu hình, phát hiện quyền bị đổi.",
         "Cli.cs": "Xử lý các lệnh quản trị: pause, resume, whitelist, passwd, devices.",
         "Native.cs": "Khai báo P/Invoke các hàm Win32 API tầng thấp.",
         "Auth.cs": "Băm mật khẩu PBKDF2-SHA256 600000 vòng, nâng cấp mã băm cũ, tính thời gian khoá.",
@@ -775,7 +790,7 @@ class BaoCaoUsbGuard:
         "Sys.cs": "Khởi chạy tiến trình hệ thống (sc.exe, pnputil.exe).",
         "Constants.cs": "Hằng số tên dịch vụ, tên hiển thị và mô tả hệ thống.",
         "UsbPorts.cs": "Đọc trạng thái cổng USB từ driver hub và rút ra cắm lại bằng phần mềm (IOCTL).",
-        "AdminAuth.cs": "Kiểm tra mật khẩu quản trị dùng chung, đếm số lần sai trong HKLM và khoá tăng dần.",
+        "AdminAuth.cs": "Kiểm tra mật khẩu quản trị trong dịch vụ, đếm số lần sai trong khối cấu hình và khoá tăng dần.",
     }
 
     def tao_chuong_4(self):
@@ -804,25 +819,27 @@ class BaoCaoUsbGuard:
         self.tbl("TBL_SRC", "Bảng 4.1: Cấu trúc tệp mã nguồn và số dòng lệnh của UsbGuard", headers_src, rows_src, widths_src, ["center", "left", "center", "left"], sz=21)
 
         self.h2("4.3. Phân tích các trích đoạn mã nguồn quan trọng")
-        self.p("Dưới đây là các trích đoạn mã nguồn tiêu biểu (đã rút gọn) thể hiện giải pháp kỹ thuật cốt lõi của UsbGuard 1.2:")
+        self.p("Dưới đây là các trích đoạn mã nguồn tiêu biểu (đã rút gọn) thể hiện giải pháp kỹ thuật cốt lõi của UsbGuard 1.3:")
 
         self.h3("4.3.1. Điều phối vòng lặp và xử lý chế độ (Worker.Tick)")
-        self.p("Đoạn mã thể hiện việc kiểm tra cờ dừng, xác định 3 chế độ, quét gỡ thiết bị vi phạm và báo thiết bị bị chặn từ driver:")
+        self.p("Đoạn mã thể hiện việc kiểm tra khối cấu hình bị sửa, xác định 3 chế độ, quét gỡ thiết bị vi phạm và báo thiết bị bị chặn từ driver:")
         self.code("""// Trích rút gọn từ src/Worker.cs
 private void Tick(object sender, ElapsedEventArgs e)
 {
     lock (_gate) { if (_busy) return; _busy = true; }
     try
     {
-        if (!Settings.Exists()) return;
-        if (Settings.Uninstalling) { if (!_interactive) { _timer.Stop(); Stop(); } return; }
-        if (Settings.IsPaused)
+        if (Settings.Frozen) return;                  // đã nhận lệnh gỡ đúng mật khẩu
+        string fixedCfg = ConfigStore.Verify();       // khối Config bị thay/xoá: ghi lại bản gốc
+        if (fixedCfg.Length > 0) { Log.Warn("Có người sửa cấu hình ... " + fixedCfg); LockConfigKey(true); }
+        var cfg = ConfigStore.Snapshot() ?? new ConfigData();   // mất cấu hình = CHẶN TẤT CẢ
+        if (cfg.IsPausedAt(DateTime.UtcNow))
         {
             UsbDisks.ReleaseLocksExcept(null);
             SetMode("TẠM DỪNG"); Enforcer.Unblock(); AfterUnblock();
             ReviveEjected(UsbDisks.PresentUsbStorage(), d => true); return;
         }
-        var whitelist = Settings.GetWhitelist();
+        var whitelist = cfg.Whitelist;
         if (whitelist.Count == 0) { SetMode("CHẶN TẤT CẢ"); Enforcer.Block(); }
         else { SetMode("DANH SÁCH CHO PHÉP"); Enforcer.Unblock(); AfterUnblock(); }
 
@@ -919,7 +936,7 @@ private static int ForceDismount(UsbDisk d)
             ["UsbGuard.exe gui", "Người dùng / Admin", "Mở giao diện quản lý (tự xin quyền Administrator qua UAC khi cần)."],
             ["UsbGuard.exe install [mật_khẩu]", "Administrator", "Cài đặt dịch vụ vào SCM, đặt mật khẩu quản trị, kích hoạt tự khởi động."],
             ["UsbGuard.exe uninstall [mật_khẩu]", "Administrator", "Xác thực mật khẩu, dừng dịch vụ, xóa khỏi SCM và khôi phục mặc định."],
-            ["UsbGuard.exe status", "Người dùng / Admin", "Xem trạng thái dịch vụ, chế độ hoạt động, whitelist và 3 tầng chặn."],
+            ["UsbGuard.exe status", "Administrator", "Xem trạng thái dịch vụ, chế độ hoạt động, whitelist, 3 tầng chặn và số lần nhập sai (hỏi dịch vụ qua kênh điều khiển)."],
             ["UsbGuard.exe pause <phút> [mật_khẩu]", "Administrator", "Tạm dừng chế độ chặn trong N phút (1 - 1440 phút)."],
             ["UsbGuard.exe resume [mật_khẩu]", "Administrator", "Kích hoạt lại chế độ chặn ngay lập tức."],
             ["UsbGuard.exe devices [--all]", "Người dùng / Admin", "Liệt kê ổ USB đang cắm (kể cả đang bị chặn) kèm số serial để thêm whitelist."],
@@ -932,8 +949,8 @@ private static int ForceDismount(UsbDisk d)
         self.tbl("TBL_CLI", "Bảng 4.2: Danh mục tập lệnh điều khiển dòng lệnh của UsbGuard", headers_cli, rows_cli, widths_cli, ["left", "center", "left"], sz=21)
 
         self.h2("4.5. Giao diện quản lý")
-        self.p("Để người dùng không rành dòng lệnh vẫn quản trị được, UsbGuard 1.2 có giao diện quản lý WinForms (`src/Gui.cs`), mở bằng lối tắt trên Start Menu hoặc Desktop. Giao diện tự xin quyền Administrator (UAC), cập nhật trạng thái mỗi 2 giây và dùng chung mã Enforcer, Settings, UsbDisks với dịch vụ.")
-        self.fig(kq.anh_gui(), "Hình 4.1: Giao diện quản lý UsbGuard 1.2 ở chế độ danh sách cho phép", width_cm=11.0)
+        self.p("Để người dùng không rành dòng lệnh vẫn quản trị được, UsbGuard có giao diện quản lý WinForms (`src/Gui.cs`), mở bằng lối tắt trên Start Menu hoặc Desktop. Giao diện tự xin quyền Administrator (UAC), cập nhật trạng thái mỗi 2 giây. Từ bản 1.3 giao diện không tự ghi cấu hình: mọi thay đổi gửi qua kênh điều khiển để dịch vụ kiểm mật khẩu và ghi.")
+        self.fig(kq.anh_gui(), "Hình 4.1: Giao diện quản lý UsbGuard ở chế độ danh sách cho phép", width_cm=11.0)
         headers_gui = ["Thành phần", "Chức năng"]
         widths_gui = [2800, 6271]
         rows_gui = [
@@ -987,6 +1004,23 @@ private static int ForceDismount(UsbDisk d)
         "Hash_MoiDungSha256_600000Vong": "Mã băm mới dùng PBKDF2-SHA256 với 600000 vòng và xác thực đúng.",
         "Verify_MaBamCuaBan11_VanDung_VaCanBamLai": "Mã băm SHA1 của bản 1.1 vẫn đăng nhập được và được đánh dấu cần băm lại.",
         "LockSeconds_TangGapDoi_ToiDa1Gio": "Thời gian khoá khi nhập sai: 4 lần đầu không khoá, lần 5 khoá 30 giây, gấp đôi mỗi lần, tối đa 1 giờ.",
+        "Serialize_RoiParse_GiuNguyenMoiTruong": "Khối cấu hình ghi ra rồi đọc lại giữ nguyên mật khẩu, whitelist, tạm dừng, bộ đếm sai (bản 1.3).",
+        "Parse_ThieuMatKhau_NemLoi": "Khối cấu hình không có mã băm mật khẩu bị từ chối (không mở USB vì cấu hình rỗng).",
+        "Parse_SaiPhienBan_NemLoi": "Khối cấu hình sai số phiên bản định dạng bị từ chối.",
+        "Parse_DuLieuRac_NemLoi": "Dữ liệu rác hoặc bị cắt cụt bị từ chối, không ném lỗi lạ.",
+        "Clone_SuaBanSao_KhongAnhHuongBanGoc": "Sửa bản sao cấu hình không làm đổi bản gốc dịch vụ đang giữ.",
+        "IsPausedAt_SoVoiThoiDiem": "Tính đúng trạng thái tạm dừng trước và sau thời điểm hết hạn.",
+        "ValidateEntry_KiemTraMucWhitelist": "Dịch vụ kiểm mục whitelist hợp lệ trước khi thêm.",
+        "ValidateEntry_QuaDai_BiTuChoi": "Mục whitelist quá dài bị từ chối.",
+        "DescribeHash_KhongLoMaBam": "Lệnh status chỉ mô tả kiểu băm, không in mã băm.",
+        "SplitList_BoDongTrong": "Tách danh sách whitelist bỏ dòng trống.",
+        "Wire_GiaTriCoXuongDongVaDauBang_GiuNguyen": "Gói tin kênh điều khiển giữ nguyên giá trị có xuống dòng và dấu bằng.",
+        "Wire_KhoaKhongHopLe_NemLoi": "Tên trường không hợp lệ trong gói tin bị từ chối.",
+        "Wire_GetLong_SoSaiHoacThieu_TraVe0": "Trường số sai định dạng hoặc thiếu trả về 0, không ném lỗi.",
+        "Wire_ThongDiep_GuiNhanQuaLuong": "Gói tin gửi và nhận qua luồng giống named pipe còn nguyên.",
+        "Wire_DoDaiGiaMao_BiTuChoi": "Gói tin khai độ dài giả (quá 1 MB hoặc âm) bị từ chối, chống làm treo dịch vụ.",
+        "Wire_KetNoiDutGiuaChung_NemLoi": "Kết nối đứt giữa gói tin bị phát hiện, không đọc dữ liệu thiếu.",
+        "Whitelist500Muc_DaiToiDa_VanGuiDuoc": "Whitelist 500 mục độ dài tối đa vẫn lưu và gửi qua kênh điều khiển được.",
     }
 
     def tao_chuong_5(self):
@@ -996,8 +1030,8 @@ private static int ForceDismount(UsbDisk d)
 
         self.h2("5.1. Chiến lược kiểm thử hệ thống")
         self.p("Để đảm bảo độ tin cậy cao cho 1 ứng dụng can thiệp tầng sâu hệ thống, tác giả xây dựng chiến lược kiểm thử đa tầng gồm 3 cấp độ chạy tự động trên GitHub Actions, bổ sung 1 lượt thử thủ công trên máy Windows thật:")
-        self.b(f"**Cấp độ 1 — Unit Test (`tests/AuthTests.cs`):** {u22['tong']} ca kiểm tra các thuật toán nghiệp vụ độc lập (băm PBKDF2, so khớp whitelist) bằng xUnit.")
-        self.b(f"**Cấp độ 2 — Kiểm thử tích hợp trên Windows Server (`tests/integration.ps1`):** {t22['tong']} ca chạy trên Windows Server 2022 và Windows Server 2025: cài dịch vụ thật, đo phản ứng Registry, kiểm tra 3 tầng chặn, thử tắt dịch vụ bằng Administrator và người dùng thường, chống dò mật khẩu, gỡ cài đặt.")
+        self.b(f"**Cấp độ 1 — Unit Test (`tests/AuthTests.cs`, `tests/ConfigDataTests.cs`):** {u22['tong']} ca kiểm tra các thuật toán nghiệp vụ độc lập (băm PBKDF2, so khớp whitelist, định dạng khối cấu hình, gói tin kênh điều khiển) bằng xUnit.")
+        self.b(f"**Cấp độ 2 — Kiểm thử tích hợp trên Windows Server (`tests/integration.ps1`):** {t22['tong']} ca chạy trên Windows Server 2022 và Windows Server 2025: cài dịch vụ thật, đo phản ứng Registry, kiểm tra 3 tầng chặn, thử tắt dịch vụ bằng Administrator và người dùng thường, chống dò mật khẩu, Administrator sửa khoá cấu hình (TC41 đến TC47), gỡ cài đặt.")
         self.b(f"**Cấp độ 3 — Kiểm thử cắm USB thật trên Windows 10 và Windows 11 (`tests/e2e/`):** {w10['tong']} ca cài bằng setup.exe rồi cắm, rút ổ USB và bàn phím USB vào máy ảo Windows 10 Pro và Windows 11 Pro, kiểm tra chặn, danh sách cho phép, tệp đang mở, USB đã bị Windows tháo và gỡ bằng trình gỡ.")
         self.b("**Thử thủ công trên máy thật:** 1 thành viên nhóm cài bản 1.1.0 lên máy Windows thật, dùng USB vật lý thử 7 kịch bản (mục 5.6). Kết quả này sinh ra các cải tiến của bản 1.2.")
 
@@ -1020,7 +1054,7 @@ private static int ForceDismount(UsbDisk d)
             ok = ok and kq25.get(ten, False)
             n_ca = len(gop[ten])
             rows_ut.append([f"UT{i:02d}", ten + (f" ({n_ca} ca tham số)" if n_ca > 1 else ""), self.MO_TA_UNIT.get(ten, "Xem mã nguồn trong tests/."), "Đạt" if ok else "Không đạt"])
-        self.tbl("TBL_UT", f"Bảng 5.1: Kết quả thực thi {u22['tong']} ca kiểm thử đơn vị (Unit Test) xUnit", headers_ut, rows_ut, widths_ut, ["center", "left", "left", "center"], sz=20)
+        self.tbl("TBL_UT", f"Bảng 5.1: Kết quả thực thi {u22['tong']} ca kiểm thử đơn vị (Unit Test) xUnit", headers_ut, rows_ut, widths_ut, ["center", "left", "left", "center"], sz=19)
 
         self.h2(f"5.3. Kết quả kiểm thử tích hợp tự động trên Windows Server ({t22['tong']} ca)")
         self.p(f"Kịch bản `tests/integration.ps1` kiểm tra tự động vòng đời và các hành vi an ninh của UsbGuard trên Windows Server 2022 và Windows Server 2025 qua GitHub Actions. Kết quả: **{kqs(t22)} ca đạt** trên Windows Server 2022 và **{kqs(t25)} ca đạt** trên Windows Server 2025. Tên ca đọc trực tiếp từ tệp kết quả:")
@@ -1030,7 +1064,7 @@ private static int ForceDismount(UsbDisk d)
         for c in t22["ca"]:
             c25 = t25["theo_ma"].get(c["id"])
             rows_it.append([c["id"], c["ten"], kq_chu(c["dat"]), kq_chu(c25["dat"]) if c25 else "Thiếu"])
-        self.tbl("TBL_IT", f"Bảng 5.2: Kết quả {t22['tong']} ca kiểm thử tích hợp trên Windows Server", headers_it, rows_it, widths_it, ["center", "left", "center", "center"], sz=20)
+        self.tbl("TBL_IT", f"Bảng 5.2: Kết quả {t22['tong']} ca kiểm thử tích hợp trên Windows Server", headers_it, rows_it, widths_it, ["center", "left", "center", "center"], sz=19)
 
         self.fig("hinh10_terminal_log.png", f"Hình 5.1: Nhật ký chạy kiểm thử tích hợp {t22['tong']} ca trên Windows Server", width_cm=11.5)
 
@@ -1038,6 +1072,8 @@ private static int ForceDismount(UsbDisk d)
         self.b(f"**Thời gian tự sửa Registry (`tu_sua_ms`):** Khi sửa tay `USBSTOR\\Start = 3`, dịch vụ phát hiện và khôi phục `Start = 4` sau **{t22['tu_sua_ms']} ms** (Windows Server 2022) và **{t25['tu_sua_ms']} ms** (Windows Server 2025).")
         self.b(f"**Thời gian tự chạy lại sau khi bị kill (`chay_lai_ms`):** Khi tiến trình `UsbGuard.exe` bị `taskkill /F`, cấu hình phục hồi `sc failure` khiến Windows chạy lại dịch vụ sau **{t22['chay_lai_ms']} ms** (Windows Server 2022) và **{t25['chay_lai_ms']} ms** (Windows Server 2025), khớp với độ trễ phục hồi 5000 ms đã cấu hình.")
         self.b(f"**Tài nguyên hệ thống (RAM/CPU):** Đo khi dịch vụ chạy không tải. Windows Server 2022: RAM trung bình **{t22['ram_tb_mb']} MB** (cao nhất **{t22['ram_max_mb']} MB**), CPU **{t22['cpu_pct']} %**. Windows Server 2025: RAM trung bình **{t25['ram_tb_mb']} MB** (cao nhất **{t25['ram_max_mb']} MB**), CPU **{t25['cpu_pct']} %**.")
+
+        self.b(f"**TC41 đến TC47 (bản 1.3, Administrator tấn công khoá cấu hình):** TC41: {ct(t22, 'TC41')}. TC42, TC43: {ct(t22, 'TC42')}; {ct(t22, 'TC43')}. TC44 (chiếm quyền sở hữu rồi ghi đè): {ct(t22, 'TC44')} (Server 2022), {ct(t25, 'TC44')} (Server 2025). TC46, TC47: {ct(t22, 'TC46')}; khối Config bị xoá được {ct(t22, 'TC47')} (Server 2022) và {ct(t25, 'TC47')} (Server 2025).")
 
         self.h2("5.4. Kiểm thử cắm USB thật trên Windows 10 và Windows 11")
         self.p("Môi trường Windows Server trên CI không có cổng USB, nên các tình huống như cắm ổ USB, đang mở tệp, bàn phím USB chưa được kiểm chứng. Tác giả xây dựng môi trường kiểm thử cắm USB thật chạy trên GitHub Actions:")
@@ -1091,9 +1127,9 @@ private static int ForceDismount(UsbDisk d)
         self.tbl("TBL_MAYTHAT", "Bảng 5.5: Kết quả 7 kịch bản thử thủ công trên máy Windows thật (bản 1.1.0)", headers_mt, rows_mt, widths_mt, ["center", "left", "left", "center"], sz=20)
         self.p("Giới hạn của lượt thử này: whitelist mới được xác nhận với USB đã thử; kết quả từ chối `sc.exe stop` chỉ xác nhận các tình huống đã thực hiện, không chứng minh dịch vụ không thể bị dừng bằng mọi phương thức; chưa ghi lại kết quả cắm lại USB sau khi gỡ cài đặt, cũng như thông tin chi tiết về phiên bản Windows, cấu hình máy và số lượng USB đã dùng. Vì vậy cần thử thêm nhiều loại USB và nhiều máy.")
 
-        self.h2("5.7. Phản hồi từ thử nghiệm máy thật và các thay đổi ở bản 1.2, 1.2.1")
-        self.p("Ngoài 7 kịch bản đạt, lượt thử trên máy thật cho thấy 2 điểm chưa hoàn thiện về trải nghiệm. Cả 2 đã được tái hiện trong môi trường máy ảo Windows trước khi sửa (lần chạy 44881182584: ca E19 và E20 không đạt), rồi đạt sau khi sửa (lần chạy 44884948981). Bản 1.2 cũng nâng cấp bảo mật mật khẩu và hoàn thiện giao diện. Lượt thử bản 1.2 trên máy thật của 2 thành viên nhóm cho thêm 2 phản hồi (e, f), được sửa ở bản 1.2.1:")
-        headers_p = ["Phản hồi / thay đổi", "Hiện tượng hoặc mục tiêu", "Cách xử lý ở bản 1.2 và ca kiểm chứng"]
+        self.h2("5.7. Phản hồi từ thử nghiệm máy thật và các thay đổi ở bản 1.2, 1.2.1, 1.3")
+        self.p("Ngoài 7 kịch bản đạt, lượt thử trên máy thật cho thấy 2 điểm chưa hoàn thiện về trải nghiệm. Cả 2 đã được tái hiện trong môi trường máy ảo Windows trước khi sửa (lần chạy 44881182584: ca E19 và E20 không đạt), rồi đạt sau khi sửa (lần chạy 44884948981). Bản 1.2 cũng nâng cấp bảo mật mật khẩu và hoàn thiện giao diện. Lượt thử bản 1.2 trên máy thật của 2 thành viên nhóm cho thêm 2 phản hồi (e, f), được sửa ở bản 1.2.1. Lượt thử bản 1.2.1 phát hiện lỗi sửa cấu hình qua Registry (g), được sửa ở bản 1.3:")
+        headers_p = ["Phản hồi / thay đổi", "Hiện tượng hoặc mục tiêu", "Cách xử lý và ca kiểm chứng"]
         widths_p = [1900, 2900, 4271]
         rows_p = [
             ["a. USB bị tháo khi được cho phép", "USB bị chặn lúc đang cắm thì Windows tháo an toàn (mã 47). Khi được cho phép hoặc tạm dừng, phải rút ra cắm lại mới dùng được.", f"Ghi nhớ vị trí hub và số cổng; \"rút ra cắm lại bằng phần mềm\" bằng `IOCTL_USB_HUB_CYCLE_PORT`, tối đa 3 lần cách 10 giây; không dùng `pnputil /restart-device` vì chuyển USB sang mã 14 (đòi khởi động lại máy). Ca E19, E20: ghi được sau {ms(w10, 'E19')} ms và {ms(w10, 'E20')} ms (Windows 10), {ms(w11, 'E19')} ms và {ms(w11, 'E20')} ms (Windows 11)."],
@@ -1101,9 +1137,10 @@ private static int ForceDismount(UsbDisk d)
             ["c. Mật khẩu mạnh hơn", "Giảm nguy cơ bị dò mật khẩu, kể cả khi lộ mã băm hoặc thử liên tục.", f"PBKDF2-HMAC-SHA256 600000 vòng, tự nâng cấp mã băm cũ; sai 5 lần khoá 30 giây, mỗi lần sai tiếp gấp đôi, tối đa 1 giờ, áp dụng cho giao diện, dòng lệnh và trình gỡ (ca TC35, TC36, TC37: {kqs(t22)} ca tích hợp đạt)."],
             ["d. Giao diện rõ hơn", "Người dùng dễ nhầm khi đang tạm dừng và khi USB đã bị tháo.", "Thanh tạm dừng ghi \"Muốn chặn ngay: bấm Bật lại chặn\"; danh sách USB hiện trạng thái \"Bị chặn (đã tháo)\"."],
             ["e. Đặt dịch vụ Disabled (1.2.1)", "Administrator vào services.msc đổi Startup type thành Disabled rồi khởi động lại máy: dịch vụ không chạy. USB vẫn bị chặn (3 tầng nằm trong Registry) nhưng không có thông báo, và cho phép USB không có tác dụng (kẹt \"Đang nạp lại\").", f"CanStop = false chỉ chặn lệnh dừng, không chặn đổi kiểu khởi động. Bản 1.2.1 đặt lại quyền trên dịch vụ (sc sdset): Administrators không còn quyền đổi cấu hình, chỉ SYSTEM có. Đổi trong services.msc bị từ chối (TC38: lỗi 5). Nếu sửa thẳng Registry, mỗi vòng kiểm tra dịch vụ tự trả lại Automatic và cấu hình tự chạy lại (TC39: sau {ct(t22, 'TC39').split('sau ')[1]} trên Server 2022; TC40). Giao diện thấy dịch vụ không chạy thì tự bật lại"],
-            ["f. Gỡ cài đặt khi USB đang cắm (1.2.1)", "USB đang bị chặn lúc gỡ vẫn bị chặn sau khi gỡ, phải rút ra cắm lại.", f"Trình gỡ bỏ chặn xong thì rút ra cắm lại cổng của các USB còn lỗi bằng phần mềm, trước khi xoá cấu hình. Ca E21: ghi được sau {ms(w10, 'E21')} ms (Windows 10) và {ms(w11, 'E21')} ms (Windows 11), không rút tay."]
+            ["f. Gỡ cài đặt khi USB đang cắm (1.2.1)", "USB đang bị chặn lúc gỡ vẫn bị chặn sau khi gỡ, phải rút ra cắm lại.", f"Trình gỡ bỏ chặn xong thì rút ra cắm lại cổng của các USB còn lỗi bằng phần mềm, trước khi xoá cấu hình. Ca E21: ghi được sau {ms(w10, 'E21')} ms (Windows 10) và {ms(w11, 'E21')} ms (Windows 11), không rút tay."],
+            ["g. Sửa cấu hình bằng regedit (1.3)", "Administrator mở regedit sửa được mã băm mật khẩu, whitelist, thời hạn tạm dừng, cờ Uninstalling: đổi mật khẩu hoặc mở USB mà không cần biết mật khẩu.", f"Khối Config mã hoá DPAPI, chỉ SYSTEM ghi được, mọi thay đổi qua kênh điều khiển của dịch vụ (mục 3.15). TC42: {ct(t22, 'TC42')}. TC44: {ct(t22, 'TC44')} (Server 2022)."]
         ]
-        self.tbl("TBL_MT12", "Bảng 5.6: Phản hồi từ thử nghiệm máy thật và các thay đổi ở bản 1.2, 1.2.1", headers_p, rows_p, widths_p, ["left", "left", "left"], sz=20)
+        self.tbl("TBL_MT12", "Bảng 5.6: Phản hồi từ thử nghiệm máy thật và các thay đổi ở bản 1.2, 1.2.1, 1.3", headers_p, rows_p, widths_p, ["left", "left", "left"], sz=20)
 
         self.h2("5.8. Đánh giá mức độ đáp ứng các yêu cầu hệ thống")
         self.p("Đối chiếu kết quả thực nghiệm với các yêu cầu đã đặt ra tại Chương 3. Một yêu cầu chỉ được ghi là đáp ứng khi toàn bộ ca kiểm thử liên quan đều đạt trong các tệp kết quả:")
@@ -1127,7 +1164,7 @@ private static int ForceDismount(UsbDisk d)
             ["YC-PCN01", "Cơ chế 'không tắt được'.", "SCM từ chối sc stop (lỗi 1052); user thường bị từ chối (lỗi 5); không đổi được Startup type, sửa Registry thì tự trả lại (TC38 đến TC40); kill khi USB đang cắm vẫn chặn (E14).", ok_dg(okS and okE("E14") and okT("TC38", "TC39", "TC40"), "Đáp ứng (CI và cắm USB thật)")],
             ["YC-PCN02", "Tự phục hồi khi bị kill.", f"Windows chạy lại dịch vụ sau {t22['chay_lai_ms']} ms (Server 2022) và {t25['chay_lai_ms']} ms (Server 2025).", ok_dg(okS, "Đáp ứng (đã kiểm thử CI)")],
             ["YC-PCN03", "Tài nguyên: CPU < 1%, RAM < 50 MB.", f"RAM trung bình {t22['ram_tb_mb']} MB (cao nhất {t22['ram_max_mb']} MB), CPU {t22['cpu_pct']}% (Server 2022); RAM {t25['ram_tb_mb']} MB (cao nhất {t25['ram_max_mb']} MB), CPU {t25['cpu_pct']}% (Server 2025).", ok_dg(max(t22['ram_max_mb'], t25['ram_max_mb']) < 50 and max(t22['cpu_pct'], t25['cpu_pct']) < 1, "Đáp ứng (đo trên Windows Server 2022/2025)")],
-            ["YC-PCN04", "Bảo mật cấu hình Registry.", "DACL ngắt kế thừa, chỉ SYSTEM và Administrators truy cập; user thường bị từ chối (ca tích hợp).", ok_dg(okS, "Đáp ứng (đã kiểm thử CI)")]
+            ["YC-PCN04", "Bảo mật cấu hình Registry.", "Khối Config mã hoá DPAPI, chỉ SYSTEM ghi được; Administrator sửa, xoá, đổi quyền bị từ chối; chiếm quyền sở hữu rồi ghi đè thì dịch vụ tự ghi lại (TC41 đến TC47); user thường không đọc được.", ok_dg(okS and okT("TC41", "TC42", "TC43", "TC44", "TC45", "TC46", "TC47"), "Đáp ứng (đã kiểm thử CI)")]
         ]
         self.tbl("TBL_DG", "Bảng 5.7: Đánh giá mức độ đáp ứng các yêu cầu hệ thống", headers_dg, rows_dg, widths_dg, ["center", "left", "left", "center"], sz=18)
 
@@ -1141,19 +1178,19 @@ private static int ForceDismount(UsbDisk d)
 
         self.h2("6.1. Các kết quả chính đã đạt được")
         self.p("Sau quá trình nghiên cứu lý thuyết và triển khai thực nghiệm, đề tài Seminar Chuyên đề đã hoàn thành các mục tiêu đề ra:")
-        self.b("**Xây dựng sản phẩm UsbGuard 1.2:** Ứng dụng chạy như 1 Windows Service độc lập, gọn nhẹ trên C# 9.0 và .NET Framework 4.8, kèm giao diện quản lý đồ họa và bộ cài `setup.exe`, ngăn chặn mọi USB flash disk và ổ cứng di động.")
+        self.b("**Xây dựng sản phẩm UsbGuard 1.3:** Ứng dụng chạy như 1 Windows Service độc lập, gọn nhẹ trên C# 9.0 và .NET Framework 4.8, kèm giao diện quản lý đồ họa và bộ cài `setup.exe`, ngăn chặn mọi USB flash disk và ổ cứng di động.")
         self.b("**Kiến trúc 3 tầng chặn và lớp gỡ thiết bị:** Tầng 1 tắt driver `USBSTOR`/`UASPStor`, tầng 2 chính sách `Deny_All`, tầng 3 cấm cài thiết bị lớp USB Mass Storage; lớp gỡ dùng SetupAPI, IOCTL, `CM_Request_Device_Eject`, buộc tháo ổ khi đang mở tệp và nạp lại thiết bị khi bỏ chặn.")
         self.b("**Bảo vệ an toàn cho thiết bị HID:** Nhờ ranh giới `MaxDepth = 2` và tầng 3 chỉ nhắm lớp 08, chuột và bàn phím USB hoạt động liên tục (ca E05 đạt trên Windows 10 và Windows 11).")
         self.b("**Hiện thực hóa tính chất 'không tắt được':** `CanStop = false` để từ chối lệnh dừng từ SCM (lỗi 1052), DACL từ chối người dùng thường (lỗi 5) và `sc failure` tự chạy lại dịch vụ sau khoảng 5 giây nếu bị kill.")
-        self.b("**Bảo mật và quản trị chuyên nghiệp:** 3 chế độ vận hành (CHẶN TẤT CẢ, DANH SÁCH CHO PHÉP, TẠM DỪNG); mật khẩu băm PBKDF2-SHA256 600000 vòng; khoá tăng dần sau 5 lần nhập sai (30 giây, gấp đôi mỗi lần, tối đa 1 giờ) cho giao diện, dòng lệnh và trình gỡ; trình gỡ bắt buộc đúng mật khẩu.")
+        self.b("**Bảo mật và quản trị chuyên nghiệp:** 3 chế độ vận hành (CHẶN TẤT CẢ, DANH SÁCH CHO PHÉP, TẠM DỪNG); mật khẩu băm PBKDF2-SHA256 600000 vòng; khoá tăng dần sau 5 lần nhập sai (30 giây, gấp đôi mỗi lần, tối đa 1 giờ) cho giao diện, dòng lệnh và trình gỡ; trình gỡ bắt buộc đúng mật khẩu; cấu hình mã hoá DPAPI mà chỉ dịch vụ ghi được, Administrator không sửa được bằng regedit.")
         self.b(f"**Kiểm chứng tự động trên Windows thật:** {kqs(u22)} ca unit test; {kqs(t22)} ca tích hợp trên Windows Server 2022 và {kqs(t25)} trên Windows Server 2025; {kqs(w10)} ca cắm USB thật trên Windows 10 và {kqs(w11)} trên Windows 11; thêm 1 lượt thử thủ công trên máy Windows thật với 7 kịch bản đều đạt.")
-        self.b("**Quá trình tìm và sửa lỗi:** Kiểm thử cắm USB thật phát hiện 3 lỗi mà Windows Server không bắt được (mục 5.5) và đều đã được sửa. Lượt thử trên máy thật tiếp tục cho phản hồi về USB bị Windows tháo, dẫn tới bản 1.2 tự nạp lại USB bằng cách rút ra cắm lại cổng bằng phần mềm (mục 3.14, 5.7), minh chứng cho giá trị của việc thử trên thiết bị thật.")
+        self.b("**Quá trình tìm và sửa lỗi:** Kiểm thử cắm USB thật phát hiện 3 lỗi mà Windows Server không bắt được (mục 5.5) và đều đã được sửa. Lượt thử trên máy thật tiếp tục cho phản hồi về USB bị Windows tháo, dẫn tới bản 1.2 tự nạp lại USB bằng cách rút ra cắm lại cổng bằng phần mềm (mục 3.14, 5.7), minh chứng cho giá trị của việc thử trên thiết bị thật. Lượt thử bản 1.2.1 phát hiện Administrator sửa được cấu hình qua regedit, dẫn tới bản 1.3 (mục 3.15).")
 
         self.h2("6.2. Hạn chế của giải pháp hiện tại")
-        self.p("Nhìn nhận khách quan, UsbGuard 1.2 còn một số hạn chế kỹ thuật:")
+        self.p("Nhìn nhận khách quan, UsbGuard 1.3 còn một số hạn chế kỹ thuật:")
         self.b("**Chưa có chữ ký số thương mại:** `setup.exe` và `UsbGuard.exe` chưa được ký bằng chứng chỉ thương mại nên Windows SmartScreen có thể cảnh báo khi cài đặt.")
         self.b("**Phạm vi loại thiết bị:** Chưa kiểm soát giao thức MTP/PTP (điện thoại thông minh), ổ đĩa quang CD/DVD và thiết bị truyền dữ liệu qua Bluetooth.")
-        self.b("**Giới hạn quyền Administrator:** Nếu kẻ tấn công là Administrator hiểu sâu hệ thống, khởi động vào Safe Mode hoặc sửa Registry ngoại tuyến (offline registry editing) thì vẫn can thiệp được. Đây là giới hạn của giải pháp phần mềm khi không có TPM và BitLocker.")
+        self.b("**Giới hạn quyền Administrator:** Bản 1.3 chặn Administrator sửa cấu hình bằng regedit, reg.exe hay đổi quyền khoá. Tuy vậy Administrator hiểu sâu hệ thống vẫn can thiệp được bằng cách chạy chương trình dưới quyền SYSTEM (PsExec -s), thay tệp `UsbGuard.exe`, xoá dịch vụ rồi khởi động lại máy, vào Safe Mode hoặc sửa Registry ngoại tuyến. Đây là giới hạn của mọi giải pháp phần mềm chạy cùng quyền với người dùng; cách khắc phục là cho nhân viên dùng tài khoản Standard User.")
         self.b("**Nhận diện thiết bị theo VID/PID:** Các USB giá rẻ thường không có số serial duy nhất mà chỉ dùng chung cặp VID/PID, nên đưa ID này vào whitelist sẽ cho phép mọi USB cùng model. Khi đó nên dùng số serial (nếu có) hoặc chế độ tạm dừng có thời hạn.")
         self.b("**Phạm vi kiểm thử phần cứng:** Đã có 1 lượt thử thủ công trên máy Windows thật với USB vật lý (bản 1.1.0, mục 5.6) và các lượt cắm USB trên máy ảo (ổ QEMU `usb-storage`), nên cần thử thêm nhiều loại USB và nhiều máy, kể cả sau khi gỡ cài đặt.")
 
@@ -1187,10 +1224,13 @@ private static int ForceDismount(UsbDisk d)
             "[14] Microsoft Corporation, *Manage Device Installation with Group Policy (Device Installation Restrictions)*, Microsoft Learn, 2024. URL: https://learn.microsoft.com/en-us/windows/client-management/manage-device-installation-with-group-policy",
             "[15] J. Russell, *Inno Setup Documentation*, jrsoftware.org. URL: https://jrsoftware.org/ishelp/",
             "[16] QEMU Project, *USB emulation (usb-storage, xHCI)*, QEMU Documentation. URL: https://www.qemu.org/docs/master/system/devices/usb.html",
-            "[17] dockur, *Windows in a Docker container (dockur/windows)*, GitHub Repository. URL: https://github.com/dockur/windows"
+            "[17] dockur, *Windows in a Docker container (dockur/windows)*, GitHub Repository. URL: https://github.com/dockur/windows",
+            "[18] Microsoft Corporation, *ProtectedData Class (Data Protection API)*, .NET API Reference, Microsoft Learn. URL: https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.protecteddata",
+            "[19] Microsoft Corporation, *Named Pipe Security and Access Rights*, Microsoft Learn. URL: https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights",
+            "[20] Microsoft Corporation, *Privilege Constants (SeTakeOwnershipPrivilege, SeRestorePrivilege)*, Microsoft Learn. URL: https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants"
         ]
         for item in tai_lieu:
-            self.add(para(item, after=120, line=288, first_line=0))
+            self.add(para(item, jc="left", after=40, line=240, sz=24, first_line=0))
 
     def tao_phu_luc(self):
         self.h1("PHỤ LỤC")
@@ -1202,11 +1242,11 @@ private static int ForceDismount(UsbDisk d)
             raise SystemExit("[LỖI] Không trích được nội dung installer/UsbGuard.iss")
         self.h2("Phụ lục A: Cấu hình bộ cài đặt (installer/UsbGuard.iss)")
         self.p("Trích đoạn tệp Inno Setup: các mục tệp, lối tắt, chạy sau cài và bước truyền mật khẩu qua biến môi trường:")
-        self.code("; Trích từ installer/UsbGuard.iss\n" + gon(m1.group(0)) + "\n" + gon(m2.group(0)), 15, False)
+        self.code("; Trích từ installer/UsbGuard.iss\n" + gon(m1.group(0)) + "\n" + gon(m2.group(0)), 13, False)
 
         self.h2("Phụ lục B: Kịch bản kiểm thử tích hợp PowerShell (tests/integration.ps1)")
         self.p("Trích đoạn mã cấu trúc thực thi kiểm thử tự động của tệp `tests/integration.ps1`:")
-        self.code(sz=15, keep=False, code_text="""# Trích đoạn mã từ tests/integration.ps1
+        self.code(sz=13, keep=False, code_text="""# Trích đoạn mã từ tests/integration.ps1
 param(
     [Parameter(Mandatory = $true)][string]$Exe,
     [string]$OutDir = (Join-Path $PSScriptRoot 'ket-qua')
@@ -1225,10 +1265,10 @@ $t = Wait-Until { (Svc-State) -eq 'Running' -and (Svc-Pid) -ne $pid1 } 20000
 Check 'TC10' 'Windows tự khởi động lại dịch vụ' ($t -ge 0)""")
 
         wf = open(PROJECT_ROOT / ".github" / "workflows" / "windows.yml", encoding="utf-8-sig").read()
-        phan = wf.split("      - name: Dong goi bo cai")[0].rstrip()
+        phan = "jobs:" + wf.split("      - name: Dong goi bo cai")[0].split("\njobs:", 1)[1].rstrip()
         self.h2("Phụ lục C: Cấu hình quy trình CI GitHub Actions (.github/workflows/windows.yml)")
-        self.p("Tệp cấu hình quy trình tích hợp liên tục chạy kiểm thử trên Windows Server 2022 và Windows Server 2025 (phần build và kiểm thử; các bước đóng gói bộ cài và tải kết quả được lược bỏ):")
-        self.code("# Trích từ .github/workflows/windows.yml\n" + gon(phan), 15, False)
+        self.p("Tệp cấu hình quy trình tích hợp liên tục chạy kiểm thử trên Windows Server 2022 và Windows Server 2025 (chỉ trích phần build và kiểm thử; phần điều kiện kích hoạt, đóng gói bộ cài và tải kết quả được lược bỏ):")
+        self.code("# Trích từ .github/workflows/windows.yml\n" + gon(phan), 13, False)
 
 
 

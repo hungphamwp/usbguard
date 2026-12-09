@@ -182,7 +182,7 @@ class BaoCaoDayDu(T.BaoCaoUsbGuard):
         self._so_bang += 1
         rows = [[_sach(c) for c in r] for r in rows if any(c.strip() for c in r)]
         head, body = rows[0], rows[1:]
-        ten = {"File": "Các tệp trong bản phát hành 1.2.1", "Màu thanh trên cùng": "Ý nghĩa màu thanh trạng thái trong cửa sổ quản lý",
+        ten = {"File": "Các tệp trong bản phát hành 1.3", "Màu thanh trên cùng": "Ý nghĩa màu thanh trạng thái trong cửa sổ quản lý",
                "Nút": "Các nút trong cửa sổ quản lý", "Hiện tượng": "Sự cố thường gặp và cách xử lý"}
         tieu_de = next((v for k, v in ten.items() if head[0].startswith(k)), None) or \
             ("Các lệnh dòng lệnh cho bộ phận IT" if head[0].startswith("Lệnh") else tieu_de)
@@ -197,8 +197,8 @@ class BaoCaoDayDu(T.BaoCaoUsbGuard):
     def tao_chuong_huong_dan(self):
         self._so_bang = self._so_hinh = 0
         self.h1("CHƯƠNG 6: HƯỚNG DẪN CÀI ĐẶT, VẬN HÀNH VÀ XỬ LÝ SỰ CỐ")
-        self.p("Chương này là tài liệu hướng dẫn đi kèm bản phát hành UsbGuard 1.2.1, viết cho 2 nhóm người đọc: "
-               "người dùng cuối (cài bằng bộ cài `UsbGuard-Setup-1.2.1.exe`, thao tác trên cửa sổ quản lý) và bộ phận IT "
+        self.p("Chương này là tài liệu hướng dẫn đi kèm bản phát hành UsbGuard 1.3, viết cho 2 nhóm người đọc: "
+               "người dùng cuối (cài bằng bộ cài `UsbGuard-Setup-1.3.0.exe`, thao tác trên cửa sổ quản lý) và bộ phận IT "
                "(cài hàng loạt bằng dòng lệnh, đọc nhật ký, xử lý sự cố). Nội dung trùng với tệp `HUONG-DAN-SU-DUNG.pdf` "
                "phát hành kèm phần mềm, bổ sung ảnh chụp thật của bộ cài trên Windows 11 Pro.")
         blocks = doc_huong_dan()
@@ -233,7 +233,7 @@ class BaoCaoDayDu(T.BaoCaoUsbGuard):
                 self.add(para(_sach(b[1]), first_line=0, ind_left=567, i=True, after=120))
             elif loai == "img":
                 src = PROJECT_ROOT / "release" / b[1]
-                if "gui-quan-ly" in b[1]:   # ảnh trong hướng dẫn là bản 1.1.0: dùng ảnh chụp bản 1.2.1 trên Windows 10
+                if "gui-quan-ly" in b[1]:   # ảnh trong hướng dẫn là bản cũ: dùng ảnh chụp từ lượt kiểm thử cắm USB mới nhất
                     src = T.kq.anh_gui()
                 self._hinh(src, b[2] or tieu_de_muc, rong=11.0 if "quan-ly" in b[1] else 8.0)
 
@@ -242,7 +242,7 @@ class BaoCaoDayDu(T.BaoCaoUsbGuard):
         for i, t in enumerate([
             "Bộ phận IT chọn 1 mật khẩu quản trị chung, lưu trong kho mật khẩu của đơn vị (không gửi qua tin nhắn).",
             "Cài thử trên 1 máy, cắm thử 1 USB lạ để thấy thông báo chặn, rồi cho phép USB của đơn vị vào danh sách.",
-            "Cài hàng loạt bằng lệnh im lặng `UsbGuard-Setup-1.2.1.exe /VERYSILENT /ADMINPW=<mật khẩu>` qua công cụ phân phối phần mềm của đơn vị.",
+            "Cài hàng loạt bằng lệnh im lặng `UsbGuard-Setup-1.3.0.exe /VERYSILENT /ADMINPW=<mật khẩu>` qua công cụ phân phối phần mềm của đơn vị.",
             "Sau khi cài, kiểm tra từ xa bằng `UsbGuard.exe status` trên từng máy: dịch vụ Running, 3 tầng chặn bật.",
             "Khi cần chép dữ liệu bằng USB, quản trị viên mở cửa sổ quản lý, bấm Tạm dừng có thời hạn hoặc thêm USB đó vào danh sách cho phép.",
             "Khi thu hồi máy hoặc đổi phần mềm, gỡ bằng mật khẩu: USB đang cắm dùng được ngay, không phải khởi động lại.",
@@ -322,15 +322,15 @@ class BaoCaoDayDu(T.BaoCaoUsbGuard):
 
         self.h2("Phụ lục I: Nhật ký phát triển và các phiên bản")
         self.p("Toàn bộ lịch sử thay đổi trích từ kho mã git (github.com/hungphamwp/usbguard), xếp theo thời gian. "
-               "Mỗi dòng là 1 lần ghi (commit); các mốc phát hành được gắn thẻ v1.0, v1.1, v1.2, v1.2.1.")
+               "Mỗi dòng là 1 lần ghi (commit); các mốc phát hành được gắn thẻ v1.0, v1.1, v1.2, v1.2.1, v1.3.")
         rows = self._nhat_ky_git()
-        self.tbl("pl_i", f"Bảng PL.5: {len(rows)} lần ghi mã nguồn từ bản đầu tiên tới bản 1.2.1",
+        self.tbl("pl_i", f"Bảng PL.5: {len(rows)} lần ghi mã nguồn từ bản đầu tiên tới bản 1.3",
                  ["Ngày", "Mã", "Phiên bản", "Nội dung thay đổi"], rows, [1100, 1000, 1000, 5971], sz=18)
 
         self.h2("Phụ lục K: Mã nguồn đầy đủ của UsbGuard")
         ds = sorted((PROJECT_ROOT / "src").glob("*.cs"))
         tong = sum(len(p.read_text(encoding="utf-8-sig").splitlines()) for p in ds)
-        self.p(f"Toàn bộ {len(ds)} tệp mã nguồn C# trong thư mục `src/` của bản 1.2.1, tổng {tong} dòng, in nguyên văn.")
+        self.p(f"Toàn bộ {len(ds)} tệp mã nguồn C# trong thư mục `src/` của bản 1.3, tổng {tong} dòng, in nguyên văn.")
         for p in ds:
             code = p.read_text(encoding="utf-8-sig").expandtabs(4).rstrip()
             n = len(code.splitlines())
