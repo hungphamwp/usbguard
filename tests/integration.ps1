@@ -211,20 +211,138 @@ $logFile = Join-Path $env:ProgramData 'UsbGuard\usbguard.log'
 $logTxt = if (Test-Path $logFile) { Get-Content $logFile -Raw -Encoding UTF8 } else { '' }
 Check 'TC27' 'Ghi nhật ký hoạt động' ($logTxt -match 'Chế độ' -and $logTxt -match 'khởi động') $logFile
 
+# Số lần nhập sai: từ 1.3 nằm trong khối mã hoá, chỉ đọc được qua "status" (dịch vụ trả lời).
+function Get-Fails {
+    $o = & $Exe status 2>&1 | Out-String
+    if ($o -match 'Số lần nhập sai liên tiếp: (\d+)') { [int]$Matches[1] } else { -1 }
+}
+
 # ---------- TC35-37: chống dò mật khẩu ----------
 Say ""; Say "--- TC35 Chống dò mật khẩu ---"
-$cfg = Get-ItemProperty 'HKLM:\SOFTWARE\UsbGuard' -ErrorAction SilentlyContinue
-Check 'TC35' 'Mật khẩu lưu bằng PBKDF2-SHA256 600.000 vòng, có muối' ([string]$cfg.AuthHash -like 'pbkdf2-sha256$600000$*') (([string]$cfg.AuthHash -split '\$')[0..1] -join ' ')
+$r = Run-Exe @('status')
+Check 'TC35' 'Mật khẩu lưu bằng PBKDF2-SHA256 600.000 vòng, có muối' ($r.out -match 'PBKDF2-SHA256, 600000 vòng, có muối') ((($r.out -split "`n") | Where-Object { $_ -match 'Mật khẩu quản trị' }) -join '').Trim()
 $r5 = $null
 for ($i = 1; $i -le 5; $i++) { $r5 = Run-Exe @('pause', '1', "sai-mat-khau-$i") }
 $sw = [Diagnostics.Stopwatch]::StartNew()
 $r = Run-Exe @('pause', '1', $Pw)
-$fails = (Get-ItemProperty 'HKLM:\SOFTWARE\UsbGuard').AuthFails
+$fails = Get-Fails
 Check 'TC36' 'Sai 5 lần liên tiếp: bị khoá, nhập đúng mật khẩu cũng bị từ chối tới khi hết khoá' ($r5.out -match 'thử lại sau' -and $r.rc -eq 3 -and $r.out -match 'thử lại sau' -and (Get-DenyAll) -eq 1 -and $fails -eq 5) ("lần sai thứ 5: " + (($r5.out -split "`n") | Where-Object { $_ -match 'thử lại' } | Select-Object -First 1).Trim() + " | nhập đúng khi đang khoá: mã $($r.rc)")
 Start-Sleep -Milliseconds ([math]::Max(0, 31500 - $sw.ElapsedMilliseconds))
 $r = Run-Exe @('resume', $Pw)
-$fails = (Get-ItemProperty 'HKLM:\SOFTWARE\UsbGuard').AuthFails
+$fails = Get-Fails
 Check 'TC37' 'Hết 30 giây khoá: đúng mật khẩu dùng lại được, bộ đếm sai về 0' ($r.rc -eq 0 -and $fails -eq 0) ("mã $($r.rc), số lần sai còn lại $fails")
+
+# ---------- TC41-47: Admin sửa thẳng registry cấu hình (lỗi nhóm báo 07/12/2026, sửa ở 1.3) ----------
+Say ""; Say "--- TC41 Admin can thiệp khoá cấu hình HKLM\SOFTWARE\UsbGuard ---"
+$CfgKey = 'HKLM:\SOFTWARE\UsbGuard'
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Security.Cryptography;
+using Microsoft.Win32;
+public static class Tamper {
+    [DllImport("advapi32.dll", SetLastError = true)] static extern bool OpenProcessToken(IntPtr h, uint acc, out IntPtr tok);
+    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool LookupPrivilegeValue(string sys, string name, out long luid);
+    [DllImport("advapi32.dll", SetLastError = true)] static extern bool AdjustTokenPrivileges(IntPtr tok, bool all, ref TP st, int len, IntPtr prev, IntPtr ret);
+    [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+    [StructLayout(LayoutKind.Sequential, Pack = 4)] struct TP { public int Count; public long Luid; public int Attr; }
+    static void Enable(string name) {
+        IntPtr tok; long luid;
+        OpenProcessToken(GetCurrentProcess(), 0x28, out tok);
+        LookupPrivilegeValue(null, name, out luid);
+        var tp = new TP { Count = 1, Luid = luid, Attr = 2 };
+        AdjustTokenPrivileges(tok, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero);
+    }
+    // Kẻ tấn công là admin: chiếm quyền sở hữu khoá, xoá hết quyền cũ (kể cả của SYSTEM), tự cấp toàn quyền.
+    public static string TakeOver(string path) {
+        Enable("SeTakeOwnershipPrivilege");
+        var admins = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+        using (var hk = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64)) {
+            using (var k = hk.OpenSubKey(path, RegistryKeyPermissionCheck.ReadWriteSubTree, RegistryRights.TakeOwnership)) {
+                var o = new RegistrySecurity(); o.SetOwner(admins); k.SetAccessControl(o);
+            }
+            using (var k = hk.OpenSubKey(path, RegistryKeyPermissionCheck.ReadWriteSubTree, RegistryRights.ChangePermissions | RegistryRights.ReadPermissions)) {
+                var rs = new RegistrySecurity();
+                rs.SetAccessRuleProtection(true, false);
+                rs.AddAccessRule(new RegistryAccessRule(admins, RegistryRights.FullControl, InheritanceFlags.ContainerInherit, PropagationFlags.None, AccessControlType.Allow));
+                k.SetAccessControl(rs);
+            }
+        }
+        return "ok";
+    }
+    public static string Owner(string path) {
+        using (var hk = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+        using (var k = hk.OpenSubKey(path, RegistryKeyPermissionCheck.ReadSubTree, RegistryRights.ReadPermissions))
+            return k.GetAccessControl(AccessControlSections.Owner).GetOwner(typeof(SecurityIdentifier)).Translate(typeof(NTAccount)).Value;
+    }
+    // Mã băm hợp lệ theo đúng định dạng UsbGuard 1.2.x, cho mật khẩu do kẻ tấn công chọn.
+    public static string Hash(string pw) {
+        var salt = new byte[16]; new RNGCryptoServiceProvider().GetBytes(salt);
+        using (var d = new Rfc2898DeriveBytes(pw, salt, 600000, HashAlgorithmName.SHA256))
+            return "pbkdf2-sha256$600000$" + Convert.ToBase64String(salt) + "$" + Convert.ToBase64String(d.GetBytes(32));
+    }
+}
+'@
+function Cfg-Names { $k = Get-Item $CfgKey -ErrorAction SilentlyContinue; if ($k) { @($k.GetValueNames()) } else { @() } }
+function Cfg-Blob { (Get-ItemProperty $CfgKey -Name Config -ErrorAction SilentlyContinue).Config }
+
+$blob = Cfg-Blob
+$names = Cfg-Names
+$plain = if ($blob) { [Text.Encoding]::ASCII.GetString($blob) + [Text.Encoding]::Unicode.GetString($blob) } else { '' }
+Check 'TC41' 'Cấu hình là khối mã hoá DPAPI: không còn mật khẩu/whitelist dạng chữ trong registry' ($blob -is [byte[]] -and $blob.Length -gt 100 -and $plain -notmatch 'pbkdf2' -and -not ($names -contains 'AuthHash') -and -not ($names -contains 'Whitelist')) ("giá trị trong khoá: " + ($names -join ', ') + "; Config " + $blob.Length + " byte, không thấy 'pbkdf2'")
+
+$attackHash = [Tamper]::Hash('KeTanCong@2026')
+$tries = @(
+    "add HKLM\SOFTWARE\UsbGuard /v AuthHash /t REG_SZ /d $attackHash /f",
+    "add HKLM\SOFTWARE\UsbGuard /v Whitelist /t REG_MULTI_SZ /d USBSTOR /f",
+    "add HKLM\SOFTWARE\UsbGuard /v PauseUntil /t REG_QWORD /d 0x7fffffffffffffff /f",
+    "add HKLM\SOFTWARE\UsbGuard /v Uninstalling /t REG_DWORD /d 1 /f",
+    "add HKLM\SOFTWARE\UsbGuard /v Config /t REG_BINARY /d 00 /f",
+    "delete HKLM\SOFTWARE\UsbGuard /v Config /f",
+    "delete HKLM\SOFTWARE\UsbGuard /f"
+)
+$denied = 0
+foreach ($a in $tries) { $x = Run-Cmd 'reg.exe' $a; if ($x.rc -ne 0) { $denied++ } }
+Start-Sleep -Seconds 3
+Check 'TC42' 'Admin sửa/xoá khoá cấu hình bằng regedit/reg.exe: bị từ chối, vẫn chặn' ($denied -eq $tries.Count -and (Svc-State) -eq 'Running' -and (Get-DenyAll) -eq 1 -and (Cfg-Blob) -ne $null) ("$denied/" + $tries.Count + " lệnh bị từ chối (Access is denied), Deny_All = " + (Get-DenyAll))
+
+$aclErr = ''
+try { $acl = Get-Acl $CfgKey; $acl.SetAccessRule((New-Object Security.AccessControl.RegistryAccessRule('Administrators', 'FullControl', 'Allow'))); Set-Acl $CfgKey $acl -ErrorAction Stop; Say "> Set-Acl: thành công (KHÔNG mong đợi)" }
+catch { $aclErr = $_.Exception.Message; Say ("> Set-Acl bị từ chối: " + $aclErr) }
+$y = Run-Cmd 'reg.exe' 'add HKLM\SOFTWARE\UsbGuard /v Whitelist /t REG_MULTI_SZ /d USBSTOR /f'
+Check 'TC43' 'Admin tự cấp quyền ghi cho mình (Set-Acl) bị từ chối' ($aclErr -ne '' -and $y.rc -ne 0) ("Set-Acl bị từ chối, ghi sau đó mã $($y.rc)")
+
+# Tấn công mạnh nhất: chiếm quyền sở hữu (SeTakeOwnershipPrivilege), gạch quyền SYSTEM, rồi ghi đè:
+# phát lại khối cấu hình cũ lúc đang tạm dừng 24 giờ + mật khẩu của kẻ tấn công + cờ gỡ cài đặt + whitelist mở toang.
+$r = Run-Exe @('pause', '1440', $Pw)
+$oldBlob = Cfg-Blob
+$r = Run-Exe @('resume', $Pw)
+[void](Wait-Until { (Get-DenyAll) -eq 1 } 6000)
+Say ("> Kẻ tấn công chiếm quyền sở hữu khoá: " + [Tamper]::TakeOver('SOFTWARE\UsbGuard') + ", chủ sở hữu = " + [Tamper]::Owner('SOFTWARE\UsbGuard'))
+Set-ItemProperty $CfgKey -Name Config -Value $oldBlob -Type Binary
+Set-ItemProperty $CfgKey -Name AuthHash -Value $attackHash -Type String
+Set-ItemProperty $CfgKey -Name Whitelist -Value @('USBSTOR', 'VID_') -Type MultiString
+Set-ItemProperty $CfgKey -Name Uninstalling -Value 1 -Type DWord
+$t = Wait-Until { $n = Cfg-Names; -not ($n -contains 'AuthHash') -and -not ($n -contains 'Uninstalling') -and -not ($n -contains 'Whitelist') } 45000
+Start-Sleep -Seconds 3
+$u = Run-Exe @('uninstall', 'KeTanCong@2026')
+$p = Run-Exe @('pause', '5', 'KeTanCong@2026')
+Check 'TC44' 'Chiếm quyền sở hữu khoá rồi ghi đè (phát lại khối cũ, mã băm giả, cờ gỡ, whitelist): không có tác dụng' ($t -ge 0 -and (Svc-State) -eq 'Running' -and (Get-DenyAll) -eq 1 -and $u.rc -eq 3 -and $p.rc -eq 3) ("dọn giá trị giả sau $t ms; mật khẩu kẻ tấn công: gỡ mã $($u.rc), tạm dừng mã $($p.rc); Deny_All = " + (Get-DenyAll))
+$r = Run-Exe @('resume', $Pw)
+Check 'TC45' 'Sau tấn công, mật khẩu thật vẫn dùng được, cấu hình nguyên vẹn' ($r.rc -eq 0 -and (Get-Fails) -eq 0) ("resume mã $($r.rc)")
+
+$t = Wait-Until { try { [Tamper]::Owner('SOFTWARE\UsbGuard') -match 'SYSTEM' } catch { $false } } 45000
+$y = Run-Cmd 'reg.exe' 'add HKLM\SOFTWARE\UsbGuard /v Whitelist /t REG_MULTI_SZ /d USBSTOR /f'
+Check 'TC46' 'Dịch vụ tự lấy lại quyền sở hữu và khoá lại quyền ghi' ($t -ge 0 -and $y.rc -ne 0) ("chủ sở hữu SYSTEM sau $t ms, admin ghi lại mã $($y.rc)")
+
+[void][Tamper]::TakeOver('SOFTWARE\UsbGuard')
+Remove-ItemProperty $CfgKey -Name Config
+$t = Wait-Until { (Cfg-Blob) -ne $null } 15000
+$logTxt = if (Test-Path $logFile) { Get-Content $logFile -Raw -Encoding UTF8 } else { '' }
+Check 'TC47' 'Xoá khối cấu hình khi dịch vụ đang chạy: tự ghi lại ngay, có cảnh báo trong nhật ký' ($t -ge 0 -and $logTxt -match 'Có người sửa cấu hình UsbGuard' -and (Get-DenyAll) -eq 1) ("ghi lại sau $t ms")
+[void](Wait-Until { try { [Tamper]::Owner('SOFTWARE\UsbGuard') -match 'SYSTEM' } catch { $false } } 45000)
 
 # ---------- TC38-40: Admin đổi kiểu khởi động (services.msc / sc config / Registry) ----------
 Say ""; Say "--- TC38 Đổi Startup type thành Disabled ---"
@@ -265,11 +383,11 @@ $ms = $sw.ElapsedMilliseconds
 $q = Run-Cmd 'sc.exe' "query $Svc"
 Check 'TC29' 'Gỡ đúng mật khẩu: dịch vụ tự dừng và bị xoá' ($r.rc -eq 0 -and $q.rc -eq 1060) ("mất $ms ms, sc query trả 1060 (không còn dịch vụ)")
 $clean = ((-not $hasUsbStor) -or (Get-Start) -eq 3) -and (Get-DenyAll) -eq $null -and -not (Test-Path 'HKLM:\SOFTWARE\UsbGuard') -and -not (Test-Path "$env:ProgramFiles\UsbGuard")
-Check 'TC30' 'Trả lại mặc định Windows sau khi gỡ' $clean
+Check 'TC30' 'Trả lại mặc định Windows sau khi gỡ' $clean ("USBSTOR Start = " + (Get-Start) + ", Deny_All = " + (Get-DenyAll) + ", khoá cấu hình còn: " + (Test-Path 'HKLM:\SOFTWARE\UsbGuard') + ", thư mục cài còn: " + (Test-Path "$env:ProgramFiles\UsbGuard"))
 $fl = (Get-ItemProperty $DevRestr -ErrorAction SilentlyContinue).DenyDeviceIDs
 $foreign = (Get-ItemProperty $DenyList -ErrorAction SilentlyContinue).'1'
 Check 'TC34' 'Gỡ cài đặt chỉ xoá mục của UsbGuard, giữ chính sách có sẵn của công ty' ((Get-OurDeny).Count -eq 0 -and $fl -eq 1 -and $foreign -eq 'USB\VID_DEAD&PID_BEEF') ("còn mục UsbGuard: " + (Get-OurDeny).Count + ", DenyDeviceIDs = $fl, mục công ty: $foreign")
-Remove-Item $DevRestr -Recurse -Force -ErrorAction SilentlyContinue ("USBSTOR Start = " + (Get-Start) + ", Deny_All = " + (Get-DenyAll) + ", không còn khoá cấu hình và thư mục cài")
+Remove-Item $DevRestr -Recurse -Force -ErrorAction SilentlyContinue
 
 net user $uName /delete | Out-Null
 Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue

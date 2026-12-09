@@ -3,8 +3,9 @@ using System;
 namespace UsbGuard
 {
     /// <summary>
-    /// Kiểm tra mật khẩu quản trị dùng chung cho giao diện, dòng lệnh và trình gỡ cài đặt. Đếm số lần sai trong HKLM
-    /// (người dùng thường không sửa được), khoá tăng dần để không dò được mật khẩu bằng cách thử liên tục.
+    /// Kiểm tra mật khẩu quản trị. Từ 1.3 chỉ chạy BÊN TRONG dịch vụ (SYSTEM), trên cấu hình trong bộ nhớ (ConfigStore):
+    /// giao diện, dòng lệnh, trình gỡ cài đặt gửi mật khẩu qua kênh điều khiển (ControlServer) chứ không tự đọc mã băm.
+    /// Bộ đếm sai và hạn khoá nằm trong khối mã hoá nên admin không đặt lại về 0 được để dò tiếp.
     /// </summary>
     internal static class AdminAuth
     {
@@ -15,28 +16,44 @@ namespace UsbGuard
             lock (Gate)
             {
                 error = null;
-                var until = Settings.LockUntilUtc;
-                if (until > DateTime.UtcNow)
+                var cfg = ConfigStore.Snapshot();
+                if (cfg == null) { error = "Cấu hình UsbGuard không đọc được, không kiểm tra được mật khẩu."; return false; }
+                var now = DateTime.UtcNow;
+                if (cfg.AuthLockUntil > now.Ticks)
                 {
-                    error = "Nhập sai mật khẩu quá nhiều lần. Thử lại sau " + Auth.Describe(until - DateTime.UtcNow) + ".";
+                    error = "Nhập sai mật khẩu quá nhiều lần. Thử lại sau " + Auth.Describe(new DateTime(cfg.AuthLockUntil, DateTimeKind.Utc) - now) + ".";
                     return false;
                 }
-                string stored = Settings.AuthHash;
-                if (Auth.Verify(password, stored))
+                if (Auth.Verify(password, cfg.AuthHash))
                 {
-                    if (Settings.FailCount != 0) Settings.FailCount = 0;
-                    if (Settings.LockUntilUtc != DateTime.MinValue) Settings.LockUntilUtc = DateTime.MinValue;
-                    if (Auth.NeedsRehash(stored))
+                    bool rehash = Auth.NeedsRehash(cfg.AuthHash);
+                    if (cfg.AuthFails != 0 || cfg.AuthLockUntil != 0 || rehash)
                     {
-                        try { Settings.SetAuthHash(Auth.Hash(password)); Log.Info("Đã nâng cấp cách lưu mật khẩu quản trị lên PBKDF2-SHA256."); }
-                        catch { }
+                        try
+                        {
+                            ConfigStore.Update(c =>
+                            {
+                                c.AuthFails = 0;
+                                c.AuthLockUntil = 0;
+                                if (rehash) c.AuthHash = Auth.Hash(password);
+                            });
+                            if (rehash) Log.Info("Đã nâng cấp cách lưu mật khẩu quản trị lên PBKDF2-SHA256.");
+                        }
+                        catch (Exception ex) { Log.Warn("Không ghi được bộ đếm mật khẩu: " + ex.Message); }
                     }
                     return true;
                 }
-                int fails = Settings.FailCount + 1;
-                Settings.FailCount = fails;
+                int fails = Math.Min(1000, cfg.AuthFails + 1);
                 int lockSec = Auth.LockSeconds(fails);
-                if (lockSec > 0) Settings.LockUntilUtc = DateTime.UtcNow.AddSeconds(lockSec);
+                try
+                {
+                    ConfigStore.Update(c =>
+                    {
+                        c.AuthFails = fails;
+                        c.AuthLockUntil = lockSec > 0 ? DateTime.UtcNow.AddSeconds(lockSec).Ticks : 0;
+                    });
+                }
+                catch (Exception ex) { Log.Warn("Không ghi được bộ đếm mật khẩu: " + ex.Message); }
                 Log.Warn("Nhập sai mật khẩu quản trị (" + source + "), lần sai liên tiếp thứ " + fails +
                          (lockSec > 0 ? ", khoá " + Auth.Describe(TimeSpan.FromSeconds(lockSec)) : "") + ".");
                 error = "Sai mật khẩu quản trị." + (lockSec > 0 ? " Đã sai " + fails + " lần liên tiếp, thử lại sau " + Auth.Describe(TimeSpan.FromSeconds(lockSec)) + "." : "");

@@ -56,8 +56,17 @@ namespace UsbGuard
             }
             catch (Exception ex) { Console.WriteLine("Cảnh báo: không tạo được nguồn Event Log: " + ex.Message); }
 
-            Settings.InitFirstTime(Auth.Hash(password));
-            Settings.LockAcl();
+            try
+            {
+                if (Settings.Exists()) RemoveStaleKey();
+                Settings.InitFirstTime(Auth.Hash(password));
+                Settings.LockAclForInstall();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Không ghi được cấu hình vào HKLM\\" + Settings.KeyPath + ": " + ex.Message);
+                return 2;
+            }
 
             string output;
             int rc = Sys.Run("sc.exe",
@@ -80,10 +89,29 @@ namespace UsbGuard
             }
 
             for (int i = 0; i < 30 && !ServiceRunningNow(); i++) System.Threading.Thread.Sleep(500);   // chờ tối đa 15 giây cho dịch vụ chạy hẳn
+            // Chờ dịch vụ mã hoá cấu hình và mở kênh điều khiển (để lệnh ngay sau khi cài dùng được luôn).
+            for (int i = 0; i < 30; i++)
+            {
+                var st = ControlClient.Call("status", "cài đặt", null, 500);
+                if (st.Ok) break;
+                System.Threading.Thread.Sleep(500);
+            }
             Log.Info("Đã cài đặt UsbGuard.");
             Console.WriteLine("Đã cài đặt và khởi động dịch vụ UsbGuard.");
             Console.WriteLine("Kiểm tra: UsbGuard.exe status");
             return 0;
+        }
+
+        /// <summary>
+        /// Khoá cấu hình còn sót (dịch vụ đã bị xoá mà khoá vẫn còn, đang ở quyền "SYSTEM sở hữu, admin chỉ đọc"):
+        /// admin lấy lại quyền sở hữu rồi xoá. Chỉ làm khi KHÔNG có dịch vụ UsbGuard (Install đã kiểm tra).
+        /// </summary>
+        private static void RemoveStaleKey()
+        {
+            try { Settings.Delete(); return; } catch (UnauthorizedAccessException) { } catch (System.Security.SecurityException) { }
+            Acl.EnableRecoveryPrivileges();
+            Acl.LockKey(Settings.KeyPath, true);
+            Settings.Delete();
         }
 
         /// <summary>
@@ -155,17 +183,26 @@ namespace UsbGuard
         {
             if (!IsAdmin()) { Console.WriteLine("Cần chạy với quyền Administrator."); return 5; }
             if (!ServiceExists()) { Console.WriteLine("UsbGuard chưa được cài đặt."); return 0; }
-            string err;
-            if (Settings.Exists() && !AdminAuth.Check(password, "gỡ cài đặt", out err))
+            // Dịch vụ từ chối lệnh Stop (CanStop = false) và là bên duy nhất biết mật khẩu: gửi mật khẩu cho dịch vụ,
+            // đúng thì dịch vụ mở quyền khoá cấu hình cho trình gỡ rồi tự dừng.
+            if (!ServiceRunningNow())
             {
-                Console.WriteLine(err);
-                return 3;
+                Sys.Run("sc.exe", "start " + Hardening.ServiceName);
+                for (int i = 0; i < 30 && !ServiceRunningNow(); i++) System.Threading.Thread.Sleep(500);
             }
-
-            // Dịch vụ từ chối lệnh Stop (CanStop = false). Bật cờ Uninstalling, dịch vụ thấy cờ thì tự dừng.
+            ControlClient.Reply r = null;
+            for (int i = 0; i < 20; i++)
+            {
+                r = ControlClient.Call("uninstall", "gỡ cài đặt", ControlClient.Args("pw", password ?? ""));
+                if (r.Code != "unavailable") break;
+                System.Threading.Thread.Sleep(500);   // dịch vụ vừa khởi động, kênh chưa mở
+            }
+            if (!r.Ok)
+            {
+                Console.WriteLine(r.Message);
+                return r.ExitCode == 0 ? 2 : r.ExitCode == 1 ? 2 : r.ExitCode;
+            }
             Sys.Run("sc.exe", "sdset " + Hardening.ServiceName + " " + DefaultSddl);   // để bước dự phòng (sc failure) chạy được
-            Settings.SetUninstalling(true);
-            Log.Info("Nhận lệnh gỡ cài đặt (đúng mật khẩu), chờ dịch vụ tự dừng.");
             if (!WaitStopped(TimeSpan.FromSeconds(20)))
             {
                 Console.WriteLine("Dịch vụ chưa tự dừng sau 20 giây, buộc kết thúc tiến trình.");
@@ -259,20 +296,30 @@ namespace UsbGuard
             string output;
             Sys.Run("sc.exe", "query " + Hardening.ServiceName, out output);
             Console.WriteLine(output);
-            bool exists;
-            try { exists = Settings.Exists(); }
-            catch (Exception) { Console.WriteLine("Cần quyền Administrator để xem chi tiết cấu hình (whitelist, chế độ chặn)."); return 0; }
-            if (exists)
+            if (!IsAdmin()) { Console.WriteLine("Cần quyền Administrator để xem chi tiết cấu hình (whitelist, chế độ chặn)."); return 0; }
+            var st = ControlClient.Call("status", "dòng lệnh", null, 3000);
+            if (!st.Ok) { Console.WriteLine(st.Message); Console.WriteLine(Enforcer.Describe()); return 0; }
+            if (st["state"] == "broken")
             {
-                var wl = Settings.GetWhitelist();
-                Console.WriteLine(Settings.IsPaused
-                    ? "Trạng thái chặn: ĐANG TẠM DỪNG đến " + Settings.PauseUntilUtc.ToLocalTime()
-                    : wl.Count == 0 ? "Trạng thái chặn: ĐANG BẬT, chế độ CHẶN TẤT CẢ"
-                                    : "Trạng thái chặn: ĐANG BẬT, chế độ DANH SÁCH CHO PHÉP");
-                Console.WriteLine("Whitelist (" + wl.Count + " mục):");
-                foreach (var w in wl) Console.WriteLine("  - " + w);
+                Console.WriteLine("Trạng thái chặn: KHOÁ AN TOÀN, CHẶN TẤT CẢ (cấu hình bị xoá hoặc bị can thiệp: " + st["problem"] + ").");
+                Console.WriteLine("Lệnh quản trị bị từ chối. Cần cài lại UsbGuard.");
                 Console.WriteLine(Enforcer.Describe());
+                return 0;
             }
+            var wl = ConfigData.SplitList(st["wl"]);
+            long pause = st.Long("pause"), lockUntil = st.Long("lock");
+            var now = DateTime.UtcNow;
+            Console.WriteLine(pause > now.Ticks
+                ? "Trạng thái chặn: ĐANG TẠM DỪNG đến " + new DateTime(pause, DateTimeKind.Utc).ToLocalTime()
+                : wl.Count == 0 ? "Trạng thái chặn: ĐANG BẬT, chế độ CHẶN TẤT CẢ"
+                                : "Trạng thái chặn: ĐANG BẬT, chế độ DANH SÁCH CHO PHÉP");
+            Console.WriteLine("Whitelist (" + wl.Count + " mục):");
+            foreach (var w in wl) Console.WriteLine("  - " + w);
+            Console.WriteLine("Mật khẩu quản trị: " + st["hash"]);
+            Console.WriteLine("Cấu hình: mã hoá DPAPI, chỉ dịch vụ (SYSTEM) đọc/ghi được.");
+            Console.WriteLine("Số lần nhập sai liên tiếp: " + st.Long("fails") +
+                (lockUntil > now.Ticks ? " (đang khoá, thử lại sau " + Auth.Describe(new DateTime(lockUntil, DateTimeKind.Utc) - now) + ")" : ""));
+            Console.WriteLine(Enforcer.Describe());
             return 0;
         }
     }

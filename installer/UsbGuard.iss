@@ -1,6 +1,6 @@
-﻿; Bộ cài UsbGuard (Inno Setup 6). Biên dịch: ISCC.exe /DAppVersion=1.2.1 installer\UsbGuard.iss
+﻿; Bộ cài UsbGuard (Inno Setup 6). Biên dịch: ISCC.exe /DAppVersion=1.3.0 installer\UsbGuard.iss
 #ifndef AppVersion
-  #define AppVersion "1.2.1"
+  #define AppVersion "1.3.0"
 #endif
 
 [Setup]

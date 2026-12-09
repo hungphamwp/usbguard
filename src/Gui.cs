@@ -142,7 +142,7 @@ namespace UsbGuard
 
             _btnInstall.Click += (s, e) => DoInstall();
             _btnPause.Click += (s, e) => DoPause();
-            _btnResume.Click += (s, e) => { if (Ask("Bật lại chặn USB ngay")) { Settings.Resume(); Log.Info("Bật lại chặn USB (qua giao diện)."); RefreshAll(); } };
+            _btnResume.Click += (s, e) => { if (Send("Bật lại chặn USB ngay", "resume") != null) RefreshAll(); };
             _btnPw.Click += (s, e) => DoChangePassword();
             _btnUninstall.Click += (s, e) => DoUninstall();
             _btnAllow.Click += (s, e) => DoAllowSelected();
@@ -170,7 +170,7 @@ namespace UsbGuard
 
         private static bool Installed()
         {
-            try { return Installer.ServiceExists() && Settings.Exists(); } catch { return false; }
+            try { return Installer.ServiceExists(); } catch { return false; }
         }
 
         private void RefreshAll()
@@ -195,14 +195,31 @@ namespace UsbGuard
                 svc = _svcRunning ? "Dịch vụ đang chạy, không tắt được" : "CẢNH BÁO: dịch vụ không chạy, thay đổi chưa có tác dụng";
             }
 
-            List<string> wl = inst ? Settings.GetWhitelist() : new List<string>();
+            // Trạng thái lấy từ dịch vụ qua kênh điều khiển (giao diện không đọc được cấu hình mã hoá).
+            ControlClient.Reply st = null;
+            if (inst && _svcRunning) st = ControlClient.Call("status", "giao diện", null, 500);
+            if (st != null && st.Ok) _status = st;
+            else if (!inst) _status = null;
+            bool known = _status != null && inst;
+            bool broken = known && _status["state"] == "broken";
+            List<string> wl = known && !broken ? ConfigData.SplitList(_status["wl"]) : new List<string>();
+            long pauseUntil = known && !broken ? _status.Long("pause") : 0;
+            bool paused = pauseUntil > DateTime.UtcNow.Ticks;
             if (!inst)
             {
                 SetHeader(Grey, "CHƯA CÀI ĐẶT", "Bấm \"Cài đặt…\" để bật chặn USB trên máy này. Phiên bản " + Program.Version);
             }
-            else if (Settings.IsPaused)
+            else if (!known)
             {
-                SetHeader(Amber, "ĐANG TẠM DỪNG CHẶN", "USB dùng bình thường đến " + Settings.PauseUntilUtc.ToLocalTime().ToString("HH:mm dd/MM/yyyy") +
+                SetHeader(Grey, "ĐANG KẾT NỐI DỊCH VỤ…", (st != null ? st.Message : "Dịch vụ chưa chạy.") + " " + svc + ".");
+            }
+            else if (broken)
+            {
+                SetHeader(Red, "KHOÁ AN TOÀN: CHẶN TẤT CẢ USB", "Cấu hình UsbGuard bị xoá hoặc bị can thiệp, dịch vụ từ chối mọi thay đổi. Cần cài lại UsbGuard. " + svc + ".");
+            }
+            else if (paused)
+            {
+                SetHeader(Amber, "ĐANG TẠM DỪNG CHẶN", "USB dùng bình thường đến " + new DateTime(pauseUntil, DateTimeKind.Utc).ToLocalTime().ToString("HH:mm dd/MM/yyyy") +
                           ", sau đó tự chặn lại. Muốn chặn ngay: bấm \"Bật lại chặn\". " + svc + ".");
             }
             else if (wl.Count == 0)
@@ -216,13 +233,13 @@ namespace UsbGuard
 
             _btnInstall.Visible = !inst;
             foreach (var b in new[] { _btnPause, _btnResume, _btnPw, _btnUninstall, _btnAllow, _btnAdd, _btnRemove }) b.Enabled = inst;
-            _btnResume.Enabled = inst && Settings.IsPaused;
+            _btnResume.Enabled = inst && paused;
 
             // Danh sách thiết bị: giữ nguyên dòng đang chọn.
             string sel = _devices.SelectedItems.Count > 0 ? (string)_devices.SelectedItems[0].Tag : null;
             List<UsbStorageDevice> devs;
             try { devs = UsbDisks.ListForDisplay(); } catch { devs = new List<UsbStorageDevice>(); }
-            string sig = string.Join("|", devs.Select(d => d.InstanceId + d.Problem)) + "#" + string.Join("|", wl) + Settings.IsPausedSafe() + _svcRunning;
+            string sig = string.Join("|", devs.Select(d => d.InstanceId + d.Problem)) + "#" + string.Join("|", wl) + paused + _svcRunning;
             if (!sig.Equals(_devices.Tag as string))
             {
                 _devices.Tag = sig;
@@ -231,7 +248,6 @@ namespace UsbGuard
                 foreach (var d in devs)
                 {
                     bool allowed = Whitelist.Matches(d.Ids, wl);
-                    bool paused = Settings.IsPausedSafe();
                     string st = d.Problem == 0 ? (allowed ? "Được phép" : "Đang dùng được")
                               : (allowed || paused) && !_svcRunning ? "Chờ dịch vụ chạy"
                               : allowed || paused ? "Đang nạp lại…"
@@ -267,23 +283,36 @@ namespace UsbGuard
             _header.BackColor = c; _title.Text = title; _sub.Text = sub;
         }
 
-        /// <summary>Hỏi mật khẩu quản trị. Sai nhiều lần thì bị khoá tăng dần (30 giây, 1 phút, 2 phút... tối đa 1 giờ), lưu trong HKLM.</summary>
-        private bool Ask(string action)
+        private ControlClient.Reply _status;
+
+        /// <summary>
+        /// Hỏi mật khẩu quản trị rồi gửi yêu cầu cho dịch vụ; dịch vụ kiểm tra mật khẩu (sai nhiều lần bị khoá tăng dần
+        /// 30 giây, 1 phút, 2 phút... tối đa 1 giờ). Thành công trả về mật khẩu đã nhập, không thì báo lỗi và trả null.
+        /// </summary>
+        private string Send(string action, string op, IDictionary<string, string> args = null)
         {
-            var until = Settings.LockUntilUtc;
-            if (until > DateTime.UtcNow)
+            long until = _status != null ? _status.Long("lock") : 0;
+            if (until > DateTime.UtcNow.Ticks)
             {
-                Msg("Nhập sai mật khẩu quá nhiều lần. Thử lại sau " + Auth.Describe(until - DateTime.UtcNow) + ".", MessageBoxIcon.Warning);
-                return false;
+                Msg("Nhập sai mật khẩu quá nhiều lần. Thử lại sau " + Auth.Describe(new DateTime(until, DateTimeKind.Utc) - DateTime.UtcNow) + ".", MessageBoxIcon.Warning);
+                return null;
             }
             string pw = PasswordDialog.Ask(this, action, "Nhập mật khẩu quản trị UsbGuard:");
-            if (pw == null) return false;
-            string err;
-            bool ok;
+            if (pw == null) return null;
+            return SendWith(pw, action, op, args) ? pw : null;
+        }
+
+        private bool SendWith(string pw, string action, string op, IDictionary<string, string> args)
+        {
+            var a = new Dictionary<string, string>();
+            if (args != null) foreach (var kv in args) a[kv.Key] = kv.Value;
+            a["pw"] = pw;
+            ControlClient.Reply r;
             Cursor = Cursors.WaitCursor;
-            try { ok = AdminAuth.Check(pw, "giao diện: " + action, out err); } finally { Cursor = Cursors.Default; }
-            if (ok) return true;
-            Msg(err, MessageBoxIcon.Error);
+            try { r = ControlClient.Call(op, "giao diện: " + action, a); } finally { Cursor = Cursors.Default; }
+            if (r.Ok) return true;
+            Msg(r.Message, r.Code == "invalid" ? MessageBoxIcon.Warning : MessageBoxIcon.Error);
+            if (r.Code == "auth" || r.Code == "locked") RefreshAll();
             return false;
         }
 
@@ -305,20 +334,19 @@ namespace UsbGuard
         private void DoPause()
         {
             int minutes = PauseDialog.Ask(this);
-            if (minutes <= 0 || !Ask("Tạm dừng chặn " + minutes + " phút")) return;
-            Settings.PauseFor(TimeSpan.FromMinutes(minutes));
-            Log.Info("Tạm dừng chặn USB trong " + minutes + " phút (qua giao diện).");
-            RefreshAll();
+            if (minutes <= 0) return;
+            if (Send("Tạm dừng chặn " + minutes + " phút", "pause", ControlClient.Args("min", minutes.ToString(System.Globalization.CultureInfo.InvariantCulture))) != null)
+                RefreshAll();
         }
 
         private void DoChangePassword()
         {
-            if (!Ask("Đổi mật khẩu")) return;
+            string oldPw = Send("Đổi mật khẩu", "auth");
+            if (oldPw == null) return;
             var pw = PasswordDialog.AskNew(this, "Đổi mật khẩu", "Mật khẩu mới (ít nhất 8 ký tự):");
             if (pw == null) return;
-            Settings.SetAuthHash(Auth.Hash(pw));
-            Log.Info("Đổi mật khẩu quản trị (qua giao diện).");
-            Msg("Đã đổi mật khẩu.", MessageBoxIcon.Information);
+            if (SendWith(oldPw, "Đổi mật khẩu", "passwd", ControlClient.Args("new", pw)))
+                Msg("Đã đổi mật khẩu.", MessageBoxIcon.Information);
         }
 
         private void DoAllowSelected()
@@ -334,8 +362,7 @@ namespace UsbGuard
                 MessageBox.Show(this, "USB này không có số serial nên sẽ cho phép theo mã hãng/mẫu (" + entry + "): " +
                     "mọi USB cùng hãng, cùng mẫu cũng được dùng. Tiếp tục?", "UsbGuard", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
-            if (!Ask("Cho phép USB \"" + dev.Name + "\"")) return;
-            AddEntry(entry);
+            if (!AddEntry("Cho phép USB \"" + dev.Name + "\"", entry)) return;
             Msg("Đã cho phép USB này. Ổ sẽ hiện trong This PC sau vài giây, không cần rút ra cắm lại.", MessageBoxIcon.Information);
         }
 
@@ -344,29 +371,23 @@ namespace UsbGuard
             string entry = TextDialog.Ask(this, "Thêm vào danh sách cho phép", "Số serial hoặc ID thiết bị (ví dụ VID_0951&PID_1666):");
             if (entry == null) return;
             entry = entry.Trim();
-            if (!Whitelist.IsValidEntry(entry)) { Msg("ID quá ngắn (tối thiểu " + Whitelist.MinEntryLength + " ký tự).", MessageBoxIcon.Error); return; }
-            if (!Ask("Thêm \"" + entry + "\" vào danh sách cho phép")) return;
-            AddEntry(entry);
+            string bad = ConfigData.ValidateEntry(entry);
+            if (bad != null) { Msg(bad, MessageBoxIcon.Error); return; }
+            AddEntry("Thêm \"" + entry + "\" vào danh sách cho phép", entry);
         }
 
-        private void AddEntry(string entry)
+        private bool AddEntry(string action, string entry)
         {
-            var list = Settings.GetWhitelist();
-            if (!list.Any(x => x.Equals(entry, StringComparison.OrdinalIgnoreCase))) list.Add(entry);
-            Settings.SetWhitelist(list);
-            Log.Info("Thêm whitelist: " + entry + " (qua giao diện).");
+            bool ok = Send(action, "wl-add", ControlClient.Args("entry", entry)) != null;
             RefreshAll();
+            return ok;
         }
 
         private void DoRemove()
         {
             var entry = _whitelist.SelectedItem as string;
             if (entry == null) { Msg("Chọn 1 mục trong danh sách trước.", MessageBoxIcon.Information); return; }
-            if (!Ask("Xoá \"" + entry + "\" khỏi danh sách cho phép")) return;
-            var list = Settings.GetWhitelist();
-            list.RemoveAll(x => x.Equals(entry, StringComparison.OrdinalIgnoreCase));
-            Settings.SetWhitelist(list);
-            Log.Info("Xoá whitelist: " + entry + " (qua giao diện).");
+            Send("Xoá \"" + entry + "\" khỏi danh sách cho phép", "wl-remove", ControlClient.Args("entry", entry));
             RefreshAll();
         }
 

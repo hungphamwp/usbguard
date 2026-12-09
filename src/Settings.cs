@@ -6,12 +6,21 @@ using Microsoft.Win32;
 namespace UsbGuard
 {
     /// <summary>
-    /// Trạng thái lưu ở HKLM\SOFTWARE\UsbGuard. Khoá được đặt ACL riêng: chỉ SYSTEM và Administrators truy cập,
-    /// người dùng thường không đọc được (không lấy được mã băm mật khẩu để dò offline).
+    /// Khoá HKLM\SOFTWARE\UsbGuard. Từ 1.3 khoá này chỉ chứa:
+    ///  - "Config": khối cấu hình mật (mật khẩu, whitelist, tạm dừng, bộ đếm sai) đã mã hoá DPAPI, do ConfigStore quản lý;
+    ///  - "DisabledDevices", "SeenUsb": danh sách kỹ thuật dịch vụ ghi, giao diện đọc (không phải bí mật).
+    /// Quyền: SYSTEM toàn quyền và là chủ sở hữu, Administrators CHỈ ĐỌC, người dùng thường không có quyền gì (Acl.LockKey).
+    /// Bản 1.2.x để Administrators toàn quyền và lưu mật khẩu/whitelist dạng chữ, nên admin sửa thẳng registry là vượt qua được.
     /// </summary>
     internal static class Settings
     {
         public const string KeyPath = @"SOFTWARE\UsbGuard";
+
+        /// <summary>Các giá trị của bản 1.2.x (và giá trị bộ cài ghi lúc cài lần đầu). Dịch vụ đọc 1 lần rồi xoá.</summary>
+        public static readonly string[] LegacyNames = { "AuthHash", "Whitelist", "PauseUntil", "AuthFails", "AuthLockUntil", "Uninstalling" };
+
+        /// <summary>Đang gỡ cài đặt (đã đúng mật khẩu): dịch vụ ngừng mọi thao tác ghi để trình gỡ xoá khoá cho sạch.</summary>
+        public static volatile bool Frozen;
 
         public static bool Exists()
         {
@@ -19,22 +28,19 @@ namespace UsbGuard
             using (var k = hk.OpenSubKey(KeyPath)) return k != null;
         }
 
-        public static string AuthHash { get { return GetString("AuthHash"); } }
-        public static bool Uninstalling { get { return GetLong("Uninstalling") == 1; } }
-
+        /// <summary>Bộ cài (chạy bằng admin) ghi mã băm mật khẩu lần đầu. Dịch vụ khởi động sẽ đưa vào khối mã hoá và xoá giá trị này.</summary>
         public static void InitFirstTime(string authHash)
         {
             using (var hk = Reg.Hklm())
-            using (var k = hk.CreateSubKey(KeyPath))
             {
-                k.SetValue("AuthHash", authHash, RegistryValueKind.String);
-                k.SetValue("Uninstalling", 0L, RegistryValueKind.QWord);
-                k.SetValue("PauseUntil", 0L, RegistryValueKind.QWord);
+                hk.DeleteSubKeyTree(KeyPath, false);
+                using (var k = hk.CreateSubKey(KeyPath))
+                    k.SetValue("AuthHash", authHash, RegistryValueKind.String);
             }
         }
 
-        /// <summary>Đặt ACL: SYSTEM + Administrators toàn quyền, bỏ kế thừa (Users mất quyền đọc). Gọi khi cài và khi dịch vụ khởi động.</summary>
-        public static void LockAcl()
+        /// <summary>Khi cài: SYSTEM + Administrators toàn quyền, người dùng thường không đọc được. Dịch vụ khởi động sẽ siết lại (Acl.LockKey).</summary>
+        public static void LockAclForInstall()
         {
             using (var hk = Reg.Hklm())
             using (var k = hk.OpenSubKey(KeyPath, RegistryKeyPermissionCheck.ReadWriteSubTree,
@@ -45,26 +51,42 @@ namespace UsbGuard
             }
         }
 
-        public static void SetAuthHash(string h) { SetString("AuthHash", h); }
-        public static void SetUninstalling(bool v) { SetLong("Uninstalling", v ? 1 : 0); }
-
-        public static DateTime PauseUntilUtc
+        public static byte[] GetBinary(string name)
         {
-            get
-            {
-                long t = GetLong("PauseUntil");
-                if (t <= 0) return DateTime.MinValue;
-                try { return new DateTime(t, DateTimeKind.Utc); } catch { return DateTime.MinValue; }
-            }
+            using (var hk = Reg.Hklm())
+            using (var k = hk.OpenSubKey(KeyPath)) return k == null ? null : k.GetValue(name) as byte[];
         }
 
-        public static bool IsPaused { get { return PauseUntilUtc > DateTime.UtcNow; } }
-        public static bool IsPausedSafe() { try { return IsPaused; } catch { return false; } }
-        public static void PauseFor(TimeSpan span) { SetLong("PauseUntil", DateTime.UtcNow.Add(span).Ticks); }
-        public static void Resume() { SetLong("PauseUntil", 0); }
+        public static void SetBinary(string name, byte[] value)
+        {
+            if (Frozen) return;
+            using (var hk = Reg.Hklm())
+            using (var k = hk.CreateSubKey(KeyPath)) k.SetValue(name, value, RegistryValueKind.Binary);
+        }
 
-        public static List<string> GetWhitelist() { return GetMulti("Whitelist"); }
-        public static void SetWhitelist(List<string> list) { SetMulti("Whitelist", list); }
+        /// <summary>Đọc các giá trị kiểu cũ (để chuyển sang khối mã hoá). Không có thì trả null.</summary>
+        public static object GetRaw(string name)
+        {
+            using (var hk = Reg.Hklm())
+            using (var k = hk.OpenSubKey(KeyPath)) return k == null ? null : k.GetValue(name);
+        }
+
+        public static bool HasAnyLegacy()
+        {
+            using (var hk = Reg.Hklm())
+            using (var k = hk.OpenSubKey(KeyPath))
+                return k != null && k.GetValueNames().Any(n => LegacyNames.Contains(n, StringComparer.OrdinalIgnoreCase));
+        }
+
+        public static void DeleteLegacy()
+        {
+            using (var hk = Reg.Hklm())
+            using (var k = hk.OpenSubKey(KeyPath, true))
+            {
+                if (k == null) return;
+                foreach (var n in LegacyNames) k.DeleteValue(n, false);
+            }
+        }
 
         private static List<string> GetMulti(string name)
         {
@@ -78,10 +100,13 @@ namespace UsbGuard
 
         private static void SetMulti(string name, List<string> list)
         {
+            if (Frozen) return;
             using (var hk = Reg.Hklm())
             using (var k = hk.CreateSubKey(KeyPath))
                 k.SetValue(name, list.ToArray(), RegistryValueKind.MultiString);
         }
+
+        public static List<string> GetLegacyMulti(string name) { return GetMulti(name); }
 
         public static List<string> GetDisabledDevices() { return GetMulti("DisabledDevices"); }
         public static List<string> GetDisabledDevicesSafe() { try { return GetDisabledDevices(); } catch { return new List<string>(); } }
@@ -102,45 +127,9 @@ namespace UsbGuard
         public static List<UsbPortRef> GetSeenUsbSafe() { try { return GetSeenUsb(); } catch { return new List<UsbPortRef>(); } }
         public static void SetSeenUsb(List<UsbPortRef> list) { SetMulti("SeenUsb", list.ConvertAll(r => r.Serialize())); }
 
-        /// <summary>Số lần nhập sai mật khẩu liên tiếp và thời điểm hết khoá (lưu ở HKLM nên đóng/mở lại phần mềm không xoá được).</summary>
-        public static int FailCount { get { return (int)GetLong("AuthFails"); } set { SetLong("AuthFails", value); } }
-        public static DateTime LockUntilUtc
-        {
-            get { long t = GetLong("AuthLockUntil"); try { return t > 0 ? new DateTime(t, DateTimeKind.Utc) : DateTime.MinValue; } catch { return DateTime.MinValue; } }
-            set { SetLong("AuthLockUntil", value.Ticks); }
-        }
-
         public static void Delete()
         {
             using (var hk = Reg.Hklm()) hk.DeleteSubKeyTree(KeyPath, false);
-        }
-
-        private static string GetString(string name)
-        {
-            using (var hk = Reg.Hklm())
-            using (var k = hk.OpenSubKey(KeyPath)) return k == null ? null : k.GetValue(name) as string;
-        }
-
-        private static long GetLong(string name)
-        {
-            using (var hk = Reg.Hklm())
-            using (var k = hk.OpenSubKey(KeyPath))
-            {
-                var v = k == null ? null : k.GetValue(name);
-                return v is long ? (long)v : (v is int ? (int)v : 0L);
-            }
-        }
-
-        private static void SetString(string name, string v)
-        {
-            using (var hk = Reg.Hklm())
-            using (var k = hk.CreateSubKey(KeyPath)) k.SetValue(name, v, RegistryValueKind.String);
-        }
-
-        private static void SetLong(string name, long v)
-        {
-            using (var hk = Reg.Hklm())
-            using (var k = hk.CreateSubKey(KeyPath)) k.SetValue(name, v, RegistryValueKind.QWord);
         }
     }
 }

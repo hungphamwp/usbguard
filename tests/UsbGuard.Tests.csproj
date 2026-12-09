@@ -6,9 +6,10 @@
     <RootNamespace>UsbGuard.Tests</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Link thẳng mã nguồn thật (không copy), chỉ 2 file không phụ thuộc Windows API -->
+    <!-- Link thẳng mã nguồn thật (không copy), chỉ 3 file không phụ thuộc Windows API -->
     <Compile Include="..\src\Auth.cs" Link="Source\Auth.cs" />
     <Compile Include="..\src\Whitelist.cs" Link="Source\Whitelist.cs" />
+    <Compile Include="..\src\ConfigData.cs" Link="Source\ConfigData.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

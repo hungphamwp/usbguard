@@ -4,53 +4,63 @@ using System.Linq;
 
 namespace UsbGuard
 {
-    /// <summary>Các lệnh quản trị gọi tới dịch vụ đang chạy, thông qua Settings (HKLM), có xác thực mật khẩu.</summary>
+    /// <summary>
+    /// Các lệnh quản trị. Từ 1.3 không tự đọc/ghi registry nữa: gửi yêu cầu kèm mật khẩu cho dịch vụ qua kênh điều khiển
+    /// (ControlClient), dịch vụ kiểm tra mật khẩu và ghi cấu hình mã hoá. Mã thoát: 0 thành công, 1 tham số sai,
+    /// 2 không liên lạc được dịch vụ / cấu hình hỏng, 3 sai mật khẩu hoặc đang khoá, 5 thiếu quyền Administrator.
+    /// </summary>
     internal static class Cli
     {
-        private static bool CheckAuth(string password)
+        private static bool Ready(out int code)
         {
-            if (!Installer.IsAdmin()) { Console.WriteLine("Cần chạy với quyền Administrator (Run as administrator)."); return false; }
-            if (!Settings.Exists()) { Console.WriteLine("UsbGuard chưa được cài đặt."); return false; }
-            string err;
-            if (!AdminAuth.Check(password, "dòng lệnh", out err)) { Console.WriteLine(err); return false; }
+            code = 0;
+            if (!Installer.IsAdmin()) { Console.WriteLine("Cần chạy với quyền Administrator (Run as administrator)."); code = 5; return false; }
+            if (!Installer.ServiceExists()) { Console.WriteLine("UsbGuard chưa được cài đặt."); code = 1; return false; }
             return true;
+        }
+
+        private static int Send(string op, string password, params string[] args)
+        {
+            var a = ControlClient.Args(args);
+            a["pw"] = password ?? "";
+            var r = ControlClient.Call(op, "dòng lệnh", a);
+            Console.WriteLine(r.Message);
+            return r.ExitCode;
         }
 
         public static int Pause(string[] args)
         {
             if (args.Length < 2) { Console.WriteLine("Dùng: UsbGuard.exe pause <phut> [mat_khau]"); return 1; }
             int minutes;
-            if (!int.TryParse(args[1], out minutes) || minutes <= 0 || minutes > 24 * 60)
+            if (!int.TryParse(args[1], out minutes) || minutes <= 0 || minutes > ConfigData.MaxPauseMinutes)
             {
-                Console.WriteLine("Số phút không hợp lệ (1 - 1440).");
+                Console.WriteLine("Số phút không hợp lệ (1 - " + ConfigData.MaxPauseMinutes + ").");
                 return 1;
             }
-            if (!CheckAuth(Password.FromArgs(args, 2, "Mật khẩu quản trị: "))) return 3;
-            Settings.PauseFor(TimeSpan.FromMinutes(minutes));
-            Log.Info("Tạm dừng chặn USB trong " + minutes + " phút (qua CLI).");
-            Console.WriteLine("Đã tạm dừng chặn USB trong " + minutes + " phút.");
-            return 0;
+            int code;
+            if (!Ready(out code)) return code;
+            return Send("pause", Password.FromArgs(args, 2, "Mật khẩu quản trị: "), "min", minutes.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         public static int Resume(string[] args)
         {
-            if (!CheckAuth(Password.FromArgs(args, 1, "Mật khẩu quản trị: "))) return 3;
-            Settings.Resume();
-            Log.Info("Bật lại chặn USB (qua CLI).");
-            Console.WriteLine("Đã bật lại chặn USB.");
-            return 0;
+            int code;
+            if (!Ready(out code)) return code;
+            return Send("resume", Password.FromArgs(args, 1, "Mật khẩu quản trị: "));
         }
 
         public static int Whitelist(string[] args)
         {
             if (args.Length < 2) { PrintWhitelistUsage(); return 1; }
             string sub = args[1].ToLowerInvariant();
+            int code;
 
             if (sub == "list")
             {
-                if (!Installer.IsAdmin()) { Console.WriteLine("Cần chạy với quyền Administrator."); return 5; }
-                if (!Settings.Exists()) { Console.WriteLine("UsbGuard chưa được cài đặt."); return 1; }
-                var list = Settings.GetWhitelist();
+                if (!Ready(out code)) return code;
+                var st = ControlClient.Call("status", "dòng lệnh");
+                if (!st.Ok) { Console.WriteLine(st.Message); return st.ExitCode; }
+                var list = ConfigData.SplitList(st["wl"]);
                 Console.WriteLine(list.Count + " thiết bị trong whitelist:");
                 foreach (var w in list) Console.WriteLine("  - " + w);
                 return 0;
@@ -60,28 +70,17 @@ namespace UsbGuard
             {
                 if (args.Length < 3) { PrintWhitelistUsage(); return 1; }
                 string entry = args[2].Trim();
-                string password = Password.FromArgs(args, 3, "Mật khẩu quản trị: ");
-                if (!CheckAuth(password)) return 3;
-                if (sub == "add" && !UsbGuard.Whitelist.IsValidEntry(entry))
-                {
-                    Console.WriteLine("ID thiết bị quá ngắn (tối thiểu " + UsbGuard.Whitelist.MinEntryLength + " ký tự). " +
-                        "Ví dụ: VID_0951&PID_1666 hoặc số serial lấy từ 'UsbGuard.exe status' sau khi cắm thử.");
-                    return 1;
-                }
-
-                var list = Settings.GetWhitelist();
                 if (sub == "add")
                 {
-                    if (!list.Any(x => x.Equals(entry, StringComparison.OrdinalIgnoreCase))) list.Add(entry);
+                    string bad = ConfigData.ValidateEntry(entry);
+                    if (bad != null)
+                    {
+                        Console.WriteLine(bad + " Ví dụ: VID_0951&PID_1666 hoặc số serial lấy từ 'UsbGuard.exe devices' sau khi cắm thử.");
+                        return 1;
+                    }
                 }
-                else
-                {
-                    list.RemoveAll(x => x.Equals(entry, StringComparison.OrdinalIgnoreCase));
-                }
-                Settings.SetWhitelist(list);
-                Log.Info((sub == "add" ? "Thêm" : "Xoá") + " whitelist: " + entry + " (qua CLI).");
-                Console.WriteLine("OK.");
-                return 0;
+                if (!Ready(out code)) return code;
+                return Send(sub == "add" ? "wl-add" : "wl-remove", Password.FromArgs(args, 3, "Mật khẩu quản trị: "), "entry", entry);
             }
 
             PrintWhitelistUsage();
@@ -90,13 +89,12 @@ namespace UsbGuard
 
         public static int ChangePassword(string[] args)
         {
-            if (!CheckAuth(Password.FromArgs(args, 1, "Mật khẩu hiện tại: "))) return 3;
+            int code;
+            if (!Ready(out code)) return code;
+            string oldPw = Password.FromArgs(args, 1, "Mật khẩu hiện tại: ");
             string newPw = Password.FromArgs(args, 2, "Mật khẩu mới (ít nhất 8 ký tự): ");
             if (newPw.Length < 8) { Console.WriteLine("Mật khẩu mới phải có ít nhất 8 ký tự."); return 1; }
-            Settings.SetAuthHash(Auth.Hash(newPw));
-            Log.Info("Đổi mật khẩu quản trị (qua CLI).");
-            Console.WriteLine("Đã đổi mật khẩu.");
-            return 0;
+            return Send("passwd", oldPw, "new", newPw);
         }
 
         /// <summary>Liệt kê ổ USB đang cắm (hoặc mọi ổ đĩa với --all) để quản trị viên lấy ID thêm vào whitelist.</summary>
@@ -116,7 +114,11 @@ namespace UsbGuard
                 var devs = UsbDisks.ListForDisplay();
                 Console.WriteLine("Thiết bị USB lưu trữ đang cắm (kể cả đang bị chặn): " + devs.Count);
                 List<string> wl = null;
-                try { if (Settings.Exists()) wl = Settings.GetWhitelist(); } catch { }
+                if (Installer.IsAdmin())
+                {
+                    var st = ControlClient.Call("status", "dòng lệnh", null, 1500);
+                    if (st.Ok && st["state"] == "ok") wl = ConfigData.SplitList(st["wl"]);
+                }
                 foreach (var d in devs)
                 {
                     string st = wl != null && UsbGuard.Whitelist.Matches(d.Ids, wl) ? "được phép"

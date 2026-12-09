@@ -17,8 +17,11 @@ namespace UsbGuard
     /// (sc stop / services.msc báo lỗi 1052), kể cả với Administrator. Người dùng thường thì ngay cả
     /// quyền gửi lệnh tới dịch vụ cũng không có (lỗi 5 Access denied). Nếu tiến trình bị kill,
     /// cấu hình phục hồi (sc failure) cho Windows tự khởi động lại sau 5 giây.
-    /// Cách duy nhất để dừng là "UsbGuard.exe uninstall" với đúng mật khẩu quản trị: lệnh đó bật cờ
-    /// Uninstalling, dịch vụ thấy cờ thì tự dừng.
+    /// Cách duy nhất để dừng là "UsbGuard.exe uninstall" với đúng mật khẩu quản trị: lệnh đó gửi mật khẩu qua
+    /// kênh điều khiển (ControlServer), chính dịch vụ kiểm tra rồi tự dừng. Từ 1.3 không còn cờ "Uninstalling"
+    /// trong registry (bản 1.2.x: admin đặt cờ đó bằng regedit là dừng được dịch vụ mà không cần mật khẩu).
+    ///
+    /// Cấu hình mật (mật khẩu, whitelist, tạm dừng) chỉ dịch vụ đọc/ghi (ConfigStore). Mất cấu hình = khoá an toàn.
     /// </summary>
     public sealed class Worker : ServiceBase
     {
@@ -35,6 +38,8 @@ namespace UsbGuard
         private bool _busy;
         private bool _interactive;
         private string _mode = "";
+        private ControlServer _control;
+        private int _tickNo;
 
         public Worker()
         {
@@ -48,7 +53,21 @@ namespace UsbGuard
         protected override void OnStart(string[] args)
         {
             Log.Info("Dịch vụ khởi động (phiên bản " + Program.Version + ").");
-            try { Settings.LockAcl(); } catch (Exception ex) { Log.Warn("Không đặt được ACL cho khoá cấu hình: " + ex.Message); }
+            if (!_interactive)
+            {
+                try { Acl.EnableRecoveryPrivileges(); } catch (Exception ex) { Log.Warn("Không bật được quyền lấy lại khoá cấu hình: " + ex.Message); }
+                LockConfigKey(false);
+            }
+            bool loaded;
+            try { loaded = ConfigStore.Load(); } catch (Exception ex) { loaded = false; Log.Warn("Lỗi đọc cấu hình: " + ex.Message); }
+            if (!loaded && !_interactive)
+                Log.Warn("KHÔNG đọc được cấu hình UsbGuard: " + ConfigStore.Problem + ". Dịch vụ khoá an toàn: chặn tất cả USB lưu trữ, " +
+                         "từ chối lệnh quản trị. Cần cài lại UsbGuard (gỡ thủ công bằng tài khoản quản trị máy).");
+            if (!_interactive)
+            {
+                _control = new ControlServer(() => Tick(null, null), () => { _timer.Stop(); Stop(); });
+                _control.Start();
+            }
             if (!_interactive)
                 System.Threading.ThreadPool.QueueUserWorkItem(_ =>
                 {
@@ -67,7 +86,24 @@ namespace UsbGuard
         {
             _timer.Stop();
             StopWatcher();
+            if (_control != null) _control.Close();
             Log.Info("Dịch vụ dừng (theo lệnh uninstall có mật khẩu).");
+        }
+
+        /// <summary>Đặt lại quyền khoá cấu hình: chỉ SYSTEM ghi, Administrators chỉ đọc. Kiểm tra định kỳ để phát hiện admin tự cấp quyền.</summary>
+        private static void LockConfigKey(bool onlyIfChanged)
+        {
+            try
+            {
+                bool exists = true, locked = false;
+                try { exists = Settings.Exists(); } catch { }   // không đọc nổi khoá = quyền đã bị đổi
+                if (!exists) return;
+                try { locked = Acl.IsKeyLocked(Settings.KeyPath); } catch { }
+                if (onlyIfChanged && locked) return;
+                Acl.LockKey(Settings.KeyPath, false);
+                if (onlyIfChanged) Log.Warn("Quyền trên khoá cấu hình HKLM\\" + Settings.KeyPath + " bị đổi (có người tự cấp quyền ghi/chiếm quyền sở hữu). Đã khoá lại.");
+            }
+            catch (Exception ex) { Log.Warn("Không khoá được quyền khoá cấu hình: " + ex.Message); }
         }
 
         /// <summary>Nghe sự kiện "có ổ đĩa mới" của WMI để phản ứng gần như tức thì thay vì chờ chu kỳ 2 giây.</summary>
@@ -99,11 +135,40 @@ namespace UsbGuard
             var sw = System.Diagnostics.Stopwatch.StartNew();
             try
             {
-                if (!Settings.Exists()) return;
-                if (Settings.Uninstalling)
+                if (Settings.Frozen) return;    // đang gỡ cài đặt (đã đúng mật khẩu): không ghi gì nữa
+                _tickNo++;
+
+                ConfigData cfg;
+                if (!_interactive)
                 {
-                    if (!_interactive) { _timer.Stop(); Stop(); }
-                    return;
+                    if (_tickNo % 15 == 0) LockConfigKey(true);
+                    bool reloaded = false;
+                    if (!ConfigStore.Loaded && _tickNo % 15 == 0) try { reloaded = ConfigStore.Load(); } catch { }
+                    if (reloaded)
+                        Log.Info("Đã đọc lại được cấu hình UsbGuard, hết khoá an toàn.");
+                    string fixedCfg = null;
+                    try { fixedCfg = ConfigStore.Verify(); }
+                    catch
+                    {
+                        // Không đọc/ghi được khoá: có người chiếm quyền sở hữu và gạch quyền của SYSTEM. Lấy lại quyền rồi thử lại.
+                        LockConfigKey(true);
+                    }
+                    try
+                    {
+                        if (fixedCfg == null) fixedCfg = ConfigStore.Verify();
+                        if (fixedCfg.Length > 0)
+                        {
+                            Log.Warn("Có người sửa cấu hình UsbGuard trong registry (" + fixedCfg + "). Đã trả lại cấu hình dịch vụ đang dùng.");
+                            LockConfigKey(true);
+                        }
+                    }
+                    catch (Exception ex) { Log.Warn("Không kiểm tra được khối cấu hình: " + ex.Message); }
+                    cfg = ConfigStore.Snapshot() ?? new ConfigData();   // mất cấu hình: whitelist rỗng, không tạm dừng = CHẶN TẤT CẢ
+                }
+                else
+                {
+                    cfg = ConfigStore.Snapshot();
+                    if (cfg == null) return;    // chạy thử trong console mà chưa cài: không làm gì
                 }
 
                 if (!_interactive)
@@ -113,7 +178,7 @@ namespace UsbGuard
                     if (fx.Length > 0) Log.Warn("Có người đổi cấu hình dịch vụ UsbGuard (services.msc / sc config), đã trả lại: " + fx + ".");
                 }
 
-                if (Settings.IsPaused)
+                if (cfg.IsPausedAt(DateTime.UtcNow))
                 {
                     UsbDisks.ReleaseLocksExcept(null);
                     bool changed = SetMode("TẠM DỪNG");
@@ -126,7 +191,7 @@ namespace UsbGuard
                     return;
                 }
 
-                var whitelist = Settings.GetWhitelist();
+                var whitelist = cfg.Whitelist;
                 if (whitelist.Count == 0)
                 {
                     SetMode("CHẶN TẤT CẢ");
