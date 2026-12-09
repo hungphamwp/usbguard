@@ -196,9 +196,9 @@ namespace UsbGuard
             }
 
             // Trạng thái lấy từ dịch vụ qua kênh điều khiển (giao diện không đọc được cấu hình mã hoá).
-            ControlClient.Reply st = null;
-            if (inst && _svcRunning) st = ControlClient.Call("status", "giao diện", null, 500);
-            if (st != null && st.Ok) _status = st;
+            ControlClient.Reply sr = null;
+            if (inst && _svcRunning) sr = ControlClient.Call("status", "giao diện", null, 500);
+            if (sr != null && sr.Ok) _status = sr;
             else if (!inst) _status = null;
             bool known = _status != null && inst;
             bool broken = known && _status["state"] == "broken";
@@ -211,7 +211,7 @@ namespace UsbGuard
             }
             else if (!known)
             {
-                SetHeader(Grey, "ĐANG KẾT NỐI DỊCH VỤ…", (st != null ? st.Message : "Dịch vụ chưa chạy.") + " " + svc + ".");
+                SetHeader(Grey, "ĐANG KẾT NỐI DỊCH VỤ…", (sr != null ? sr.Message : "Dịch vụ chưa chạy.") + " " + svc + ".");
             }
             else if (broken)
             {
