@@ -13,3 +13,4 @@ dist/
 release/phat-hanh-*/
 slide/_png/
 slide/_anh/
+.DS_Store
